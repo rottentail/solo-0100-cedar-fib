@@ -37,9 +37,16 @@
           <p class="hint">每行填写前缀和出口，撤告时填「撤告」。</p>
           <label for="request">请求标识</label><input id="request" required pattern="[A-Za-z0-9_-]{1,64}">
           <label for="base">基准代次</label><input id="base" type="number" min="0" required>
-          <div class="controls"><button type="submit">确认发布</button><button type="button" class="quiet" id="seed">载入样例</button><button type="button" class="quiet" id="receipt">查回执</button></div>
+          <label for="guards">本批保护地址（每行一个，可留空）</label>
+          <textarea id="guards" rows="3" spellcheck="false" placeholder="198.51.100.129&#10;2001:db8:0:1::1"></textarea>
+          <p class="hint">保护范围只对本次发布生效。系统按同一基准模拟整批变更，逐地址比对原命中与拟命中的出口：出口变化、失去原出口或从无路变有路都会拒签整批并列出证据；撤掉细前缀后由祖先继承<b>同名出口</b>（仅命中前缀变化）放行。每批最多 64 个地址。</p>
+          <div class="controls"><button type="submit">确认发布</button><button type="button" class="quiet" id="seed">载入样例</button><button type="button" class="quiet" id="guard-seed">准备双栈护样</button><button type="button" class="quiet" id="receipt">查回执</button></div>
         </form>
         <p id="published" role="status" class="result"></p>
+        <div id="guard-panel" class="guard-panel" hidden>
+          <p id="guard-summary" class="result" role="status"></p>
+          <div class="scroll"><table><thead><tr><th>保护地址</th><th>原命中</th><th>拟命中</th><th>判定</th></tr></thead><tbody id="guard-probes"></tbody></table></div>
+        </div>
       </section>
       <section class="surface comparisons" aria-labelledby="compare-title">
         <h2 id="compare-title">对照两代出口</h2>

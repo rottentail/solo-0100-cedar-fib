@@ -9,7 +9,12 @@ export async function api(operation, {query, body} = {}) {
   try { response = await fetch(`${root}${operation}${suffix}`, params); }
   catch { throw new Error('杉径服务暂不可达，请刷新确认。'); }
   const value = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(value.message ?? `请求失败（${response.status}）`);
+  if (!response.ok) {
+    const error = new Error(value.message ?? `请求失败（${response.status}）`);
+    error.status = response.status;
+    error.body = value;
+    throw error;
+  }
   return value;
 }
 

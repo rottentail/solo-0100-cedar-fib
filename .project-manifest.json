@@ -26,6 +26,19 @@
       ]
     },
     {
+      "id": "guard",
+      "name": "批内保护地址",
+      "owns": "护址范围解析、同一基准整批出口模拟、拒签逐地址证据与保护范围身份",
+      "paths": [
+        "cedarfib/guards.py",
+        "cedarfib/release.py",
+        "cedarfib/volume.py",
+        "cedarfib/routes.py",
+        "examples/guard_acceptance.py",
+        "tests/test_guards.py"
+      ]
+    },
+    {
       "id": "journal",
       "name": "日志格式",
       "owns": "完整帧、代次、校验和与写入同步",
@@ -155,6 +168,27 @@
         "journal"
       ],
       "verification": "python3 examples/walkthrough.py receipt"
+    },
+    {
+      "id": "guard-protection",
+      "name": "批内护址闸门",
+      "entry": "POST publish（protected 保护地址）",
+      "success": "全部保护地址出口前后一致则签发，沿用原回执与重试",
+      "failure": "任一保护地址出口变化、失去原出口或无路变有路则整批拒签且无代次/帧/回执",
+      "steps": [
+        "解析并规范化本批保护地址范围，纳入请求内容摘要",
+        "在同一基准视图上把整批变更叠加为拟发布视图",
+        "逐地址比对原命中与拟命中出口，违例在写日志前拒签并回送证据"
+      ],
+      "module_ids": [
+        "guard",
+        "release",
+        "read",
+        "state",
+        "http",
+        "web"
+      ],
+      "verification": "python3 examples/walkthrough.py guard"
     },
     {
       "id": "probe",

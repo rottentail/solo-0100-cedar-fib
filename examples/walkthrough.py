@@ -234,8 +234,58 @@ def volume(bank):
     return {'second_owner_rejected': locked.returncode, 'state': state}
 
 
+GUARD_BASE = {
+    'request': 'guard-base', 'base': 0,
+    'changes': [
+        {'prefix': '198.51.100.0/24', 'outlet': 'office'},
+        {'prefix': '198.51.100.128/25', 'outlet': 'office'},
+        {'prefix': '2001:db8:0:1::/64', 'outlet': 'office'},
+        {'prefix': '2001:db8:0:1::1/128', 'outlet': 'office'},
+    ],
+}
+GUARD_ADDRESSES = ['198.51.100.129', '2001:db8:0:1::1']
+GUARD_INHERIT = [
+    {'prefix': '198.51.100.128/25', 'outlet': None},
+    {'prefix': '2001:db8:0:1::1/128', 'outlet': None},
+]
+GUARD_STACKED = [
+    {'prefix': '198.51.100.128/25', 'outlet': None},
+    {'prefix': '198.51.100.0/24', 'outlet': 'relay'},
+    {'prefix': '2001:db8:0:1::1/128', 'outlet': None},
+    {'prefix': '2001:db8:0:1::/64', 'outlet': 'relay'},
+]
+
+
+def guard(bank):
+    """批内保护地址：同名祖先继承放行；叠批改出口整批拒签；范围冲突可判。"""
+    bank.call('publish', GUARD_BASE, 201)
+    inherit_body = {'base': 1, 'request': 'guard-inherit',
+                    'changes': GUARD_INHERIT, 'protected': GUARD_ADDRESSES}
+    allowed = bank.call('publish', inherit_body, 201)
+    assert [p['change'] for p in allowed['guard']['probes']] == ['coverage'] * 2
+    assert bank.probe('198.51.100.129')['match']['outlet'] == 'office'
+    assert bank.probe(V6)['match']['prefix'] == '2001:db8:0:1::/64'
+    blocked = bank.call('publish', {'base': 2, 'request': 'guard-stacked',
+                                    'changes': GUARD_STACKED, 'protected': GUARD_ADDRESSES}, 422)
+    assert blocked['code'] == 'guard' and blocked['blocked'] == 2
+    assert {p['address']: p['reason'] for p in blocked['probes']} == {
+        '198.51.100.129': 'outlet-change', '2001:db8:0:1::1': 'outlet-change'}
+    assert bank.call('state')['revision'] == 2
+    bank.call('receipt', request='guard-stacked', expected=404)
+    # 同一请求标识带不同保护范围 -> 内容冲突，沿用 request-reused 体验。
+    clash = bank.call('publish', {**inherit_body, 'protected': ['198.51.100.129']}, 409)
+    assert clash['code'] == 'request-reused'
+    # 原封不动重试（含基准与保护范围）-> 原回执，repeated 且不增代次。
+    retry = bank.call('publish', inherit_body, 200)
+    assert retry['repeated'] and retry['revision'] == allowed['revision']
+    assert bank.call('state')['revision'] == 2
+    return {'allowed_revision': allowed['revision'],
+            'blocked_reasons': [p['reason'] for p in blocked['probes']],
+            'scope_clash': clash['code'], 'retry_repeated': retry['repeated']}
+
+
 WORKFLOWS = {fn.__name__: fn for fn in (publish, receipt, probe, pin, unpin, compare, handoff,
-                                        verify, checkpoint, compact, recovery, volume)}
+                                        verify, checkpoint, compact, recovery, volume, guard)}
 
 
 def main():

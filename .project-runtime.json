@@ -19,6 +19,18 @@
       "command": "python3 examples/walkthrough.py receipt"
     },
     {
+      "workflow_id": "guard",
+      "command": "python3 examples/walkthrough.py guard"
+    },
+    {
+      "workflow_id": "guard-acceptance",
+      "command": "python3 examples/guard_acceptance.py"
+    },
+    {
+      "workflow_id": "guard-unit",
+      "command": "python3 -m unittest discover -s tests -v"
+    },
+    {
       "workflow_id": "probe",
       "command": "python3 examples/walkthrough.py probe"
     },

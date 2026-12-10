@@ -25,8 +25,16 @@ class Routes:
         return 200, self.volume.inspect()
 
     def publish(self, data):
-        receipt, repeated = self.volume.commit(parse_release(data))
-        return (200 if repeated else 201), {**receipt, "repeated": repeated}
+        release = parse_release(data)
+        receipt, repeated, guard = self.volume.commit(release)
+        body = {**receipt, "repeated": repeated}
+        if release.guards:
+            body["protected"] = [str(ip) for ip in release.guards]
+            body["guard"] = guard or {
+                "checked": len(release.guards), "held": len(release.guards),
+                "blocked": 0, "repeated": True,
+            }
+        return (200 if repeated else 201), body
 
     def receipt(self, data):
         self.fields(data, "request")

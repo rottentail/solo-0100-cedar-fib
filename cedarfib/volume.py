@@ -1,7 +1,7 @@
 from threading import RLock
 from time import perf_counter
 
-from . import maintenance, manifest
+from . import guards, maintenance, manifest
 from .errors import Fault
 from .journal import Journal
 from .owner import VolumeOwner
@@ -48,11 +48,16 @@ class Volume:
         with self.mutex:
             existing = prior(self.receipts, release)
             if existing:
-                return existing.wire(), True
+                return existing.wire(), True, None
             self.ensure_writable()
             if release.base != self.revision:
                 raise Fault(409, "stale", "基准代次已改变，请重新观察现行出口。",
                             revision=self.revision)
+            # The protection gate is a pure simulation over the baseline and
+            # the whole batch.  A rejection raises before any state, journal
+            # or receipt mutation, so the batch leaves no generation/frame.
+            guard_info = guards.check_batch(release, self.revision, self.active, self.layers) \
+                if release.guards else None
             revision = self.revision + 1
             active = dict(self.active)
             for edit in release.changes:
@@ -66,7 +71,7 @@ class Volume:
             self.active = active
             self.revision = revision
             self.receipts[release.request] = receipt
-            return receipt.wire(), False
+            return receipt.wire(), False, guard_info
 
     def receipt(self, token):
         with self.mutex:
