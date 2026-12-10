@@ -1,0 +1,171 @@
+{
+  "special": {
+    "early": {
+      "request": "fm-early-0001",
+      "revision": 1,
+      "payload": {
+        "base": 0,
+        "request": "fm-early-0001",
+        "changes": [
+          {
+            "prefix": "0.0.0.0/0",
+            "outlet": "core4"
+          },
+          {
+            "prefix": "::/0",
+            "outlet": "core6"
+          },
+          {
+            "prefix": "198.51.100.0/24",
+            "outlet": "amber"
+          },
+          {
+            "prefix": "198.51.100.128/25",
+            "outlet": "flint"
+          },
+          {
+            "prefix": "198.51.100.192/27",
+            "outlet": "cedar"
+          },
+          {
+            "prefix": "2001:db8:0:1::1/128",
+            "outlet": "cedar6"
+          }
+        ]
+      }
+    },
+    "boundary31": {
+      "request": "fm-cover-0030",
+      "revision": 31,
+      "payload": {
+        "base": 30,
+        "request": "fm-cover-0030",
+        "changes": [
+          {
+            "prefix": "0.0.0.0/0",
+            "outlet": "core4"
+          },
+          {
+            "prefix": "::/0",
+            "outlet": "core6"
+          },
+          {
+            "prefix": "198.51.100.0/24",
+            "outlet": "amber"
+          },
+          {
+            "prefix": "198.51.100.128/25",
+            "outlet": "flint"
+          },
+          {
+            "prefix": "198.51.100.192/27",
+            "outlet": "cedar"
+          },
+          {
+            "prefix": "2001:db8:0:1::1/128",
+            "outlet": "cedar6"
+          }
+        ]
+      }
+    },
+    "covered61": {
+      "request": "fm-cover-0060",
+      "revision": 61,
+      "payload": {
+        "base": 60,
+        "request": "fm-cover-0060",
+        "changes": [
+          {
+            "prefix": "0.0.0.0/0",
+            "outlet": "core4"
+          },
+          {
+            "prefix": "::/0",
+            "outlet": "core6"
+          },
+          {
+            "prefix": "198.51.100.0/24",
+            "outlet": "amber"
+          },
+          {
+            "prefix": "198.51.100.128/25",
+            "outlet": "flint"
+          },
+          {
+            "prefix": "198.51.100.192/27",
+            "outlet": "cedar"
+          },
+          {
+            "prefix": "2001:db8:0:1::1/128",
+            "outlet": "cedar6"
+          }
+        ]
+      }
+    },
+    "fm-suffix-a": {
+      "request": "fm-suffix-a",
+      "revision": 62,
+      "payload": {
+        "base": 61,
+        "request": "fm-suffix-a",
+        "changes": [
+          {
+            "prefix": "198.51.100.192/27",
+            "outlet": "cedar"
+          }
+        ]
+      }
+    },
+    "fm-suffix-b": {
+      "request": "fm-suffix-b",
+      "revision": 63,
+      "payload": {
+        "base": 62,
+        "request": "fm-suffix-b",
+        "changes": [
+          {
+            "prefix": "10.0.0.0/8",
+            "outlet": "oak"
+          }
+        ]
+      }
+    }
+  },
+  "prefix_rev": {},
+  "compact_job": {
+    "action": "compact",
+    "changed": true,
+    "elapsed_ms": 7.086,
+    "job": "3bd1289a70bc43b097",
+    "removed": 2,
+    "state": "done",
+    "through": 61
+  },
+  "final_revision": 63,
+  "seed_retry": {
+    "repeated": true,
+    "revision": 1
+  },
+  "seed_collision": {
+    "code": "request-reused",
+    "revision": 1
+  },
+  "boundary_retry": {
+    "repeated": true,
+    "revision": 31
+  },
+  "state": {
+    "revision": 63,
+    "through": 61,
+    "active": 2,
+    "receipts": 63,
+    "wal_bytes": 20768
+  },
+  "restart": {
+    "discarded_bytes": 0,
+    "elapsed_ms": 16.863,
+    "orphan_runs": 0,
+    "replayed": 0,
+    "revision": 0
+  }
+}

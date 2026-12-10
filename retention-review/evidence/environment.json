@@ -1,0 +1,14 @@
+{
+  "captured_at": "2026-12-10T06:46:14+0000",
+  "python": "3.11.2",
+  "platform": "Linux-7.2.12-orbstack-00394-gbecdd6130068-aarch64-with-glibc2.36",
+  "machine": "aarch64",
+  "cpu_count": 10,
+  "lab_root": "/tmp/cedar-retention-lab",
+  "lab_fs_type": "overlayfs",
+  "repo_fs_type": "fuseblk",
+  "repo_root": "/workspace",
+  "git_head": "7ce9b128a528d70a10cb6471843234d34d389e2b",
+  "git_status_porcelain": "?? retention-review/",
+  "target_recovery_ms": 500.0
+}

@@ -1,0 +1,61 @@
+{
+  "run_records": [
+    {
+      "phase": "build-pair",
+      "script": "builder.py",
+      "returncode": 0,
+      "elapsed_s": 8.6,
+      "log": "/workspace/retention-review/evidence/raw/run-build-pair.log"
+    },
+    {
+      "phase": "startup",
+      "script": "measure_startup.py",
+      "returncode": 0,
+      "elapsed_s": 11.8,
+      "log": "/workspace/retention-review/evidence/raw/run-startup.log"
+    },
+    {
+      "phase": "sweep",
+      "script": "sweep_recovery.py",
+      "returncode": 0,
+      "elapsed_s": 124.7,
+      "log": "/workspace/retention-review/evidence/raw/run-sweep.log"
+    },
+    {
+      "phase": "fault-matrix",
+      "script": "fault_matrix.py",
+      "returncode": 0,
+      "elapsed_s": 5.3,
+      "log": "/workspace/retention-review/evidence/raw/run-fault-matrix.log"
+    },
+    {
+      "phase": "witness",
+      "script": "witness.py",
+      "returncode": 0,
+      "elapsed_s": 35.6,
+      "log": "/workspace/retention-review/evidence/raw/run-witness.log"
+    }
+  ],
+  "app_checks": {
+    "compileall_rc": 0,
+    "walkthrough_rc": 0,
+    "walkthrough_elapsed_s": 3.0,
+    "walkthrough_workflows": [
+      "publish",
+      "receipt",
+      "probe",
+      "pin",
+      "unpin",
+      "compare",
+      "handoff",
+      "verify",
+      "checkpoint",
+      "compact",
+      "recovery",
+      "volume"
+    ],
+    "walkthrough_log": "/workspace/retention-review/evidence/raw/run-walkthrough-all.log"
+  },
+  "report": "/workspace/retention-review/RETENTION_EVIDENCE.md",
+  "generated_at": "2026-12-10T06:46:14+0000"
+}

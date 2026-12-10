@@ -1,0 +1,215 @@
+{
+  "short": {
+    "volume": "/tmp/cedar-retention-lab/volumes/short",
+    "wal_bytes": 50321,
+    "wal_frames": 71,
+    "final_revision": 71
+  },
+  "long": {
+    "volume": "/tmp/cedar-retention-lab/volumes/long",
+    "wal_bytes": 2555592,
+    "wal_frames": 3601,
+    "final_revision": 3601
+  },
+  "final_route_map_equal": true,
+  "sample_probe_hits_equal": true,
+  "probe_pairs": [
+    {
+      "address": "8.8.8.8",
+      "short_hit": [
+        "0.0.0.0/0",
+        "core4"
+      ],
+      "long_hit": [
+        "0.0.0.0/0",
+        "core4"
+      ],
+      "equal": true,
+      "short_revision": 71,
+      "long_revision": 3601
+    },
+    {
+      "address": "10.1.2.3",
+      "short_hit": [
+        "10.0.0.0/8",
+        "oak"
+      ],
+      "long_hit": [
+        "10.0.0.0/8",
+        "oak"
+      ],
+      "equal": true,
+      "short_revision": 71,
+      "long_revision": 3601
+    },
+    {
+      "address": "172.31.255.255",
+      "short_hit": [
+        "172.16.0.0/12",
+        "oak"
+      ],
+      "long_hit": [
+        "172.16.0.0/12",
+        "oak"
+      ],
+      "equal": true,
+      "short_revision": 71,
+      "long_revision": 3601
+    },
+    {
+      "address": "198.51.100.1",
+      "short_hit": [
+        "198.51.100.0/24",
+        "amber"
+      ],
+      "long_hit": [
+        "198.51.100.0/24",
+        "amber"
+      ],
+      "equal": true,
+      "short_revision": 71,
+      "long_revision": 3601
+    },
+    {
+      "address": "198.51.100.129",
+      "short_hit": [
+        "198.51.100.128/25",
+        "flint"
+      ],
+      "long_hit": [
+        "198.51.100.128/25",
+        "flint"
+      ],
+      "equal": true,
+      "short_revision": 71,
+      "long_revision": 3601
+    },
+    {
+      "address": "198.51.100.200",
+      "short_hit": [
+        "198.51.100.192/27",
+        "cedar"
+      ],
+      "long_hit": [
+        "198.51.100.192/27",
+        "cedar"
+      ],
+      "equal": true,
+      "short_revision": 71,
+      "long_revision": 3601
+    },
+    {
+      "address": "198.51.100.240",
+      "short_hit": [
+        "198.51.100.192/26",
+        "flint"
+      ],
+      "long_hit": [
+        "198.51.100.192/26",
+        "flint"
+      ],
+      "equal": true,
+      "short_revision": 71,
+      "long_revision": 3601
+    },
+    {
+      "address": "203.0.113.5",
+      "short_hit": [
+        "203.0.113.0/25",
+        "birch-edge"
+      ],
+      "long_hit": [
+        "203.0.113.0/25",
+        "birch-edge"
+      ],
+      "equal": true,
+      "short_revision": 71,
+      "long_revision": 3601
+    },
+    {
+      "address": "203.0.113.200",
+      "short_hit": [
+        "203.0.113.0/24",
+        "birch"
+      ],
+      "long_hit": [
+        "203.0.113.0/24",
+        "birch"
+      ],
+      "equal": true,
+      "short_revision": 71,
+      "long_revision": 3601
+    },
+    {
+      "address": "2001:db8::1",
+      "short_hit": [
+        "2001:db8::/32",
+        "spruce"
+      ],
+      "long_hit": [
+        "2001:db8::/32",
+        "spruce"
+      ],
+      "equal": true,
+      "short_revision": 71,
+      "long_revision": 3601
+    },
+    {
+      "address": "2001:db8:0:1::2",
+      "short_hit": [
+        "2001:db8:0:1::/64",
+        "spruce"
+      ],
+      "long_hit": [
+        "2001:db8:0:1::/64",
+        "spruce"
+      ],
+      "equal": true,
+      "short_revision": 71,
+      "long_revision": 3601
+    },
+    {
+      "address": "2001:db8:0:1::1",
+      "short_hit": [
+        "2001:db8:0:1::1/128",
+        "cedar6"
+      ],
+      "long_hit": [
+        "2001:db8:0:1::1/128",
+        "cedar6"
+      ],
+      "equal": true,
+      "short_revision": 71,
+      "long_revision": 3601
+    },
+    {
+      "address": "2001:db8:abcd::1",
+      "short_hit": [
+        "2001:db8:abcd::/48",
+        "larch"
+      ],
+      "long_hit": [
+        "2001:db8:abcd::/48",
+        "larch"
+      ],
+      "equal": true,
+      "short_revision": 71,
+      "long_revision": 3601
+    },
+    {
+      "address": "2001:db9::1",
+      "short_hit": [
+        "::/0",
+        "core6"
+      ],
+      "long_hit": [
+        "::/0",
+        "core6"
+      ],
+      "equal": true,
+      "short_revision": 71,
+      "long_revision": 3601
+    }
+  ],
+  "size_ratio_wal": 50.79
+}

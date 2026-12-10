@@ -1,0 +1,173 @@
+{
+  "target_recovery_ms": 500.0,
+  "roles": {
+    "short": {
+      "golden_restart": {
+        "spawn_to_ready_ms": {
+          "n": 9,
+          "min_ms": 49.546,
+          "median_ms": 54.139,
+          "p95_ms": 60.218,
+          "max_ms": 60.218,
+          "mean_ms": 53.877,
+          "stdev_ms": 3.179,
+          "raw_ms": [
+            56.233,
+            49.546,
+            52.709,
+            54.887,
+            50.84,
+            55.781,
+            54.139,
+            60.218,
+            50.543
+          ]
+        },
+        "app_volume_init_ms": {
+          "n": 9,
+          "min_ms": 8.263,
+          "median_ms": 8.774,
+          "p95_ms": 8.988,
+          "max_ms": 8.988,
+          "mean_ms": 8.691,
+          "stdev_ms": 0.252,
+          "raw_ms": [
+            8.973,
+            8.939,
+            8.774,
+            8.263,
+            8.799,
+            8.988,
+            8.505,
+            8.597,
+            8.378
+          ]
+        },
+        "all_runs_complete": true,
+        "target_500ms": {
+          "ready_median_within": true,
+          "ready_max_within": true,
+          "app_init_median_within": true,
+          "app_init_max_within": true
+        }
+      },
+      "accept_clones": {
+        "spawn_to_first_publish_201_ms": {
+          "n": 4,
+          "min_ms": 56.49,
+          "median_ms": 57.248,
+          "p95_ms": 62.17,
+          "max_ms": 62.17,
+          "mean_ms": 58.289,
+          "stdev_ms": 2.271,
+          "raw_ms": [
+            62.17,
+            57.528,
+            56.968,
+            56.49
+          ]
+        },
+        "publish_http_ms": {
+          "n": 4,
+          "min_ms": 3.74,
+          "median_ms": 4.761,
+          "p95_ms": 10.822,
+          "max_ms": 10.822,
+          "mean_ms": 6.021,
+          "stdev_ms": 2.847,
+          "raw_ms": [
+            10.822,
+            5.467,
+            3.74,
+            4.055
+          ]
+        },
+        "all_receipts_ok": true
+      }
+    },
+    "long": {
+      "golden_restart": {
+        "spawn_to_ready_ms": {
+          "n": 9,
+          "min_ms": 424.747,
+          "median_ms": 432.506,
+          "p95_ms": 628.606,
+          "max_ms": 628.606,
+          "mean_ms": 460.992,
+          "stdev_ms": 60.825,
+          "raw_ms": [
+            463.497,
+            424.747,
+            431.9,
+            439.671,
+            465.195,
+            628.606,
+            432.384,
+            430.425,
+            432.506
+          ]
+        },
+        "app_volume_init_ms": {
+          "n": 9,
+          "min_ms": 383.123,
+          "median_ms": 390.329,
+          "p95_ms": 417.995,
+          "max_ms": 417.995,
+          "mean_ms": 397.719,
+          "stdev_ms": 12.764,
+          "raw_ms": [
+            417.424,
+            383.123,
+            389.227,
+            397.119,
+            408.872,
+            417.995,
+            388.49,
+            386.889,
+            390.329
+          ]
+        },
+        "all_runs_complete": true,
+        "target_500ms": {
+          "ready_median_within": true,
+          "ready_max_within": false,
+          "app_init_median_within": true,
+          "app_init_max_within": true
+        }
+      },
+      "accept_clones": {
+        "spawn_to_first_publish_201_ms": {
+          "n": 4,
+          "min_ms": 443.428,
+          "median_ms": 445.995,
+          "p95_ms": 448.766,
+          "max_ms": 448.766,
+          "mean_ms": 446.046,
+          "stdev_ms": 1.895,
+          "raw_ms": [
+            443.428,
+            445.767,
+            446.224,
+            448.766
+          ]
+        },
+        "publish_http_ms": {
+          "n": 4,
+          "min_ms": 6.089,
+          "median_ms": 8.886,
+          "p95_ms": 11.551,
+          "max_ms": 11.551,
+          "mean_ms": 8.853,
+          "stdev_ms": 2.306,
+          "raw_ms": [
+            11.551,
+            7.105,
+            10.668,
+            6.089
+          ]
+        },
+        "all_receipts_ok": true
+      }
+    }
+  }
+}

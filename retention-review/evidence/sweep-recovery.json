@@ -1,0 +1,932 @@
+{
+  "environment": {
+    "inproc_reps": 7,
+    "subprocess_reps": 2,
+    "targets_kib": [
+      48,
+      1024,
+      2048,
+      3072,
+      4096,
+      8192,
+      16384,
+      30720
+    ]
+  },
+  "curve": [
+    [
+      0.046,
+      7.292,
+      69
+    ],
+    [
+      1.003,
+      159.507,
+      1487
+    ],
+    [
+      2.007,
+      320.393,
+      2974
+    ],
+    [
+      3.012,
+      476.177,
+      4462
+    ],
+    [
+      4.016,
+      643.767,
+      5949
+    ],
+    [
+      8.034,
+      1283.72,
+      11898
+    ],
+    [
+      16.08,
+      2708.568,
+      23763
+    ],
+    [
+      30.159,
+      4857.837,
+      44557
+    ]
+  ],
+  "crossover_500ms_p1_median": {
+    "at_wal_mib": 3.15,
+    "at_frames": 4673,
+    "bracket_ms": [
+      476.177,
+      643.767
+    ]
+  },
+  "results": [
+    {
+      "target_kib": 48,
+      "label": "k48",
+      "frames": 69,
+      "wal_bytes": 48566,
+      "wal_mib": 0.046,
+      "p1_inproc": {
+        "outer_constructor_ms": {
+          "n": 7,
+          "min_ms": 7.148,
+          "median_ms": 7.31,
+          "p95_ms": 7.622,
+          "max_ms": 7.622,
+          "mean_ms": 7.348,
+          "stdev_ms": 0.165,
+          "raw_ms": [
+            7.622,
+            7.202,
+            7.54,
+            7.148,
+            7.31,
+            7.382,
+            7.231
+          ]
+        },
+        "app_init_ms": {
+          "n": 7,
+          "min_ms": 7.138,
+          "median_ms": 7.292,
+          "p95_ms": 7.613,
+          "max_ms": 7.613,
+          "mean_ms": 7.335,
+          "stdev_ms": 0.165,
+          "raw_ms": [
+            7.613,
+            7.189,
+            7.527,
+            7.138,
+            7.292,
+            7.368,
+            7.22
+          ]
+        },
+        "receipts_seen": 69,
+        "replayed": 0
+      },
+      "p1_subprocess": {
+        "spawn_to_ready_ms": {
+          "n": 2,
+          "min_ms": 49.541,
+          "median_ms": 51.327,
+          "p95_ms": 53.114,
+          "max_ms": 53.114,
+          "mean_ms": 51.327,
+          "stdev_ms": 1.786,
+          "raw_ms": [
+            49.541,
+            53.114
+          ]
+        },
+        "app_init_ms": {
+          "n": 2,
+          "min_ms": 7.953,
+          "median_ms": 8.46,
+          "p95_ms": 8.966,
+          "max_ms": 8.966,
+          "mean_ms": 8.46,
+          "stdev_ms": 0.506,
+          "raw_ms": [
+            8.966,
+            7.953
+          ]
+        }
+      },
+      "p2_materialize": {
+        "dst": "/tmp/cedar-retention-lab/sweep/p2-k48",
+        "anchor_through": 69,
+        "receipts": 69,
+        "receipt_index_bytes": 10203,
+        "wal_before_bytes": 48566,
+        "wal_after_bytes": 20,
+        "suffix_first_revision": null,
+        "mode": "anchored"
+      },
+      "p2_correctness_receipts_match_p1": true,
+      "p2_recovery": {
+        "recover_b_ms": {
+          "n": 7,
+          "min_ms": 0.3,
+          "median_ms": 0.308,
+          "p95_ms": 0.343,
+          "max_ms": 0.343,
+          "mean_ms": 0.312,
+          "stdev_ms": 0.014,
+          "raw_ms": [
+            0.343,
+            0.308,
+            0.302,
+            0.322,
+            0.301,
+            0.3,
+            0.309
+          ]
+        },
+        "receipts": 69,
+        "mode": "anchored"
+      }
+    },
+    {
+      "target_kib": 1024,
+      "label": "k1024",
+      "frames": 1487,
+      "wal_bytes": 1051686,
+      "wal_mib": 1.003,
+      "p1_inproc": {
+        "outer_constructor_ms": {
+          "n": 7,
+          "min_ms": 155.105,
+          "median_ms": 159.588,
+          "p95_ms": 191.515,
+          "max_ms": 191.515,
+          "mean_ms": 166.555,
+          "stdev_ms": 13.931,
+          "raw_ms": [
+            159.761,
+            159.588,
+            159.367,
+            155.105,
+            155.607,
+            184.944,
+            191.515
+          ]
+        },
+        "app_init_ms": {
+          "n": 7,
+          "min_ms": 155.025,
+          "median_ms": 159.507,
+          "p95_ms": 191.423,
+          "max_ms": 191.423,
+          "mean_ms": 166.477,
+          "stdev_ms": 13.917,
+          "raw_ms": [
+            159.748,
+            159.507,
+            159.294,
+            155.025,
+            155.518,
+            184.826,
+            191.423
+          ]
+        },
+        "receipts_seen": 1487,
+        "replayed": 0
+      },
+      "p1_subprocess": {
+        "spawn_to_ready_ms": {
+          "n": 2,
+          "min_ms": 196.92,
+          "median_ms": 211.114,
+          "p95_ms": 225.307,
+          "max_ms": 225.307,
+          "mean_ms": 211.114,
+          "stdev_ms": 14.193,
+          "raw_ms": [
+            225.307,
+            196.92
+          ]
+        },
+        "app_init_ms": {
+          "n": 2,
+          "min_ms": 156.896,
+          "median_ms": 163.156,
+          "p95_ms": 169.416,
+          "max_ms": 169.416,
+          "mean_ms": 163.156,
+          "stdev_ms": 6.26,
+          "raw_ms": [
+            169.416,
+            156.896
+          ]
+        }
+      },
+      "p2_materialize": {
+        "dst": "/tmp/cedar-retention-lab/sweep/p2-k1024",
+        "anchor_through": 1487,
+        "receipts": 1487,
+        "receipt_index_bytes": 224917,
+        "wal_before_bytes": 1051686,
+        "wal_after_bytes": 20,
+        "suffix_first_revision": null,
+        "mode": "anchored"
+      },
+      "p2_correctness_receipts_match_p1": true,
+      "p2_recovery": {
+        "recover_b_ms": {
+          "n": 7,
+          "min_ms": 5.732,
+          "median_ms": 6.077,
+          "p95_ms": 6.557,
+          "max_ms": 6.557,
+          "mean_ms": 6.094,
+          "stdev_ms": 0.297,
+          "raw_ms": [
+            6.557,
+            5.732,
+            6.077,
+            6.386,
+            5.832,
+            6.272,
+            5.804
+          ]
+        },
+        "receipts": 1487,
+        "mode": "anchored"
+      }
+    },
+    {
+      "target_kib": 2048,
+      "label": "k2048",
+      "frames": 2974,
+      "wal_bytes": 2104482,
+      "wal_mib": 2.007,
+      "p1_inproc": {
+        "outer_constructor_ms": {
+          "n": 7,
+          "min_ms": 310.558,
+          "median_ms": 320.57,
+          "p95_ms": 345.251,
+          "max_ms": 345.251,
+          "mean_ms": 322.899,
+          "stdev_ms": 11.656,
+          "raw_ms": [
+            345.251,
+            320.586,
+            310.558,
+            320.57,
+            315.298,
+            313.334,
+            334.695
+          ]
+        },
+        "app_init_ms": {
+          "n": 7,
+          "min_ms": 310.424,
+          "median_ms": 320.393,
+          "p95_ms": 345.238,
+          "max_ms": 345.238,
+          "mean_ms": 322.762,
+          "stdev_ms": 11.688,
+          "raw_ms": [
+            345.238,
+            320.438,
+            310.424,
+            320.393,
+            315.159,
+            313.171,
+            334.513
+          ]
+        },
+        "receipts_seen": 2974,
+        "replayed": 0
+      },
+      "p1_subprocess": {
+        "spawn_to_ready_ms": {
+          "n": 2,
+          "min_ms": 358.839,
+          "median_ms": 368.507,
+          "p95_ms": 378.176,
+          "max_ms": 378.176,
+          "mean_ms": 368.507,
+          "stdev_ms": 9.668,
+          "raw_ms": [
+            378.176,
+            358.839
+          ]
+        },
+        "app_init_ms": {
+          "n": 2,
+          "min_ms": 319.031,
+          "median_ms": 321.132,
+          "p95_ms": 323.232,
+          "max_ms": 323.232,
+          "mean_ms": 321.132,
+          "stdev_ms": 2.101,
+          "raw_ms": [
+            323.232,
+            319.031
+          ]
+        }
+      },
+      "p2_materialize": {
+        "dst": "/tmp/cedar-retention-lab/sweep/p2-k2048",
+        "anchor_through": 2974,
+        "receipts": 2974,
+        "receipt_index_bytes": 450941,
+        "wal_before_bytes": 2104482,
+        "wal_after_bytes": 20,
+        "suffix_first_revision": null,
+        "mode": "anchored"
+      },
+      "p2_correctness_receipts_match_p1": true,
+      "p2_recovery": {
+        "recover_b_ms": {
+          "n": 7,
+          "min_ms": 11.552,
+          "median_ms": 11.774,
+          "p95_ms": 14.738,
+          "max_ms": 14.738,
+          "mean_ms": 12.261,
+          "stdev_ms": 1.04,
+          "raw_ms": [
+            12.39,
+            11.552,
+            11.751,
+            14.738,
+            11.774,
+            11.879,
+            11.741
+          ]
+        },
+        "receipts": 2974,
+        "mode": "anchored"
+      }
+    },
+    {
+      "target_kib": 3072,
+      "label": "k3072",
+      "frames": 4462,
+      "wal_bytes": 3157986,
+      "wal_mib": 3.012,
+      "p1_inproc": {
+        "outer_constructor_ms": {
+          "n": 7,
+          "min_ms": 461.91,
+          "median_ms": 476.426,
+          "p95_ms": 494.763,
+          "max_ms": 494.763,
+          "mean_ms": 477.896,
+          "stdev_ms": 10.76,
+          "raw_ms": [
+            494.763,
+            461.91,
+            474.529,
+            466.943,
+            488.938,
+            481.763,
+            476.426
+          ]
+        },
+        "app_init_ms": {
+          "n": 7,
+          "min_ms": 461.68,
+          "median_ms": 476.177,
+          "p95_ms": 494.754,
+          "max_ms": 494.754,
+          "mean_ms": 477.696,
+          "stdev_ms": 10.809,
+          "raw_ms": [
+            494.754,
+            461.68,
+            474.329,
+            466.711,
+            488.723,
+            481.496,
+            476.177
+          ]
+        },
+        "receipts_seen": 4462,
+        "replayed": 0
+      },
+      "p1_subprocess": {
+        "spawn_to_ready_ms": {
+          "n": 2,
+          "min_ms": 529.509,
+          "median_ms": 534.685,
+          "p95_ms": 539.86,
+          "max_ms": 539.86,
+          "mean_ms": 534.685,
+          "stdev_ms": 5.176,
+          "raw_ms": [
+            529.509,
+            539.86
+          ]
+        },
+        "app_init_ms": {
+          "n": 2,
+          "min_ms": 480.658,
+          "median_ms": 489.25,
+          "p95_ms": 497.841,
+          "max_ms": 497.841,
+          "mean_ms": 489.25,
+          "stdev_ms": 8.591,
+          "raw_ms": [
+            480.658,
+            497.841
+          ]
+        }
+      },
+      "p2_materialize": {
+        "dst": "/tmp/cedar-retention-lab/sweep/p2-k3072",
+        "anchor_through": 4462,
+        "receipts": 4462,
+        "receipt_index_bytes": 677117,
+        "wal_before_bytes": 3157986,
+        "wal_after_bytes": 20,
+        "suffix_first_revision": null,
+        "mode": "anchored"
+      },
+      "p2_correctness_receipts_match_p1": true,
+      "p2_recovery": {
+        "recover_b_ms": {
+          "n": 7,
+          "min_ms": 17.626,
+          "median_ms": 18.828,
+          "p95_ms": 19.798,
+          "max_ms": 19.798,
+          "mean_ms": 18.684,
+          "stdev_ms": 0.699,
+          "raw_ms": [
+            19.798,
+            18.949,
+            17.795,
+            18.689,
+            18.828,
+            19.104,
+            17.626
+          ]
+        },
+        "receipts": 4462,
+        "mode": "anchored"
+      }
+    },
+    {
+      "target_kib": 4096,
+      "label": "k4096",
+      "frames": 5949,
+      "wal_bytes": 4210782,
+      "wal_mib": 4.016,
+      "p1_inproc": {
+        "outer_constructor_ms": {
+          "n": 7,
+          "min_ms": 631.179,
+          "median_ms": 643.777,
+          "p95_ms": 646.075,
+          "max_ms": 646.075,
+          "mean_ms": 641.149,
+          "stdev_ms": 5.34,
+          "raw_ms": [
+            643.777,
+            645.132,
+            642.465,
+            631.179,
+            644.568,
+            646.075,
+            634.847
+          ]
+        },
+        "app_init_ms": {
+          "n": 7,
+          "min_ms": 630.866,
+          "median_ms": 643.767,
+          "p95_ms": 645.748,
+          "max_ms": 645.748,
+          "mean_ms": 640.893,
+          "stdev_ms": 5.367,
+          "raw_ms": [
+            643.767,
+            644.849,
+            642.207,
+            630.866,
+            644.281,
+            645.748,
+            634.534
+          ]
+        },
+        "receipts_seen": 5949,
+        "replayed": 0
+      },
+      "p1_subprocess": {
+        "spawn_to_ready_ms": {
+          "n": 2,
+          "min_ms": 687.814,
+          "median_ms": 691.654,
+          "p95_ms": 695.494,
+          "max_ms": 695.494,
+          "mean_ms": 691.654,
+          "stdev_ms": 3.84,
+          "raw_ms": [
+            687.814,
+            695.494
+          ]
+        },
+        "app_init_ms": {
+          "n": 2,
+          "min_ms": 645.546,
+          "median_ms": 646.046,
+          "p95_ms": 646.546,
+          "max_ms": 646.546,
+          "mean_ms": 646.046,
+          "stdev_ms": 0.5,
+          "raw_ms": [
+            645.546,
+            646.546
+          ]
+        }
+      },
+      "p2_materialize": {
+        "dst": "/tmp/cedar-retention-lab/sweep/p2-k4096",
+        "anchor_through": 5949,
+        "receipts": 5949,
+        "receipt_index_bytes": 903141,
+        "wal_before_bytes": 4210782,
+        "wal_after_bytes": 20,
+        "suffix_first_revision": null,
+        "mode": "anchored"
+      },
+      "p2_correctness_receipts_match_p1": true,
+      "p2_recovery": {
+        "recover_b_ms": {
+          "n": 7,
+          "min_ms": 23.243,
+          "median_ms": 23.504,
+          "p95_ms": 24.018,
+          "max_ms": 24.018,
+          "mean_ms": 23.562,
+          "stdev_ms": 0.235,
+          "raw_ms": [
+            23.504,
+            24.018,
+            23.396,
+            23.514,
+            23.497,
+            23.762,
+            23.243
+          ]
+        },
+        "receipts": 5949,
+        "mode": "anchored"
+      }
+    },
+    {
+      "target_kib": 8192,
+      "label": "k8192",
+      "frames": 11898,
+      "wal_bytes": 8424572,
+      "wal_mib": 8.034,
+      "p1_inproc": {
+        "outer_constructor_ms": {
+          "n": 7,
+          "min_ms": 1260.628,
+          "median_ms": 1284.226,
+          "p95_ms": 1455.701,
+          "max_ms": 1455.701,
+          "mean_ms": 1305.585,
+          "stdev_ms": 62.522,
+          "raw_ms": [
+            1295.217,
+            1270.403,
+            1284.226,
+            1455.701,
+            1274.756,
+            1260.628,
+            1298.167
+          ]
+        },
+        "app_init_ms": {
+          "n": 7,
+          "min_ms": 1259.973,
+          "median_ms": 1283.72,
+          "p95_ms": 1455.141,
+          "max_ms": 1455.141,
+          "mean_ms": 1305.124,
+          "stdev_ms": 62.505,
+          "raw_ms": [
+            1295.207,
+            1269.896,
+            1283.72,
+            1455.141,
+            1274.281,
+            1259.973,
+            1297.649
+          ]
+        },
+        "receipts_seen": 11898,
+        "replayed": 0
+      },
+      "p1_subprocess": {
+        "spawn_to_ready_ms": {
+          "n": 2,
+          "min_ms": 1303.539,
+          "median_ms": 1340.465,
+          "p95_ms": 1377.391,
+          "max_ms": 1377.391,
+          "mean_ms": 1340.465,
+          "stdev_ms": 36.926,
+          "raw_ms": [
+            1303.539,
+            1377.391
+          ]
+        },
+        "app_init_ms": {
+          "n": 2,
+          "min_ms": 1259.592,
+          "median_ms": 1293.283,
+          "p95_ms": 1326.973,
+          "max_ms": 1326.973,
+          "mean_ms": 1293.283,
+          "stdev_ms": 33.69,
+          "raw_ms": [
+            1259.592,
+            1326.973
+          ]
+        }
+      },
+      "p2_materialize": {
+        "dst": "/tmp/cedar-retention-lab/sweep/p2-k8192",
+        "anchor_through": 11898,
+        "receipts": 11898,
+        "receipt_index_bytes": 1809288,
+        "wal_before_bytes": 8424572,
+        "wal_after_bytes": 20,
+        "suffix_first_revision": null,
+        "mode": "anchored"
+      },
+      "p2_correctness_receipts_match_p1": true,
+      "p2_recovery": {
+        "recover_b_ms": {
+          "n": 7,
+          "min_ms": 46.214,
+          "median_ms": 47.118,
+          "p95_ms": 54.072,
+          "max_ms": 54.072,
+          "mean_ms": 47.927,
+          "stdev_ms": 2.553,
+          "raw_ms": [
+            47.739,
+            47.224,
+            46.447,
+            47.118,
+            46.214,
+            54.072,
+            46.677
+          ]
+        },
+        "receipts": 11898,
+        "mode": "anchored"
+      }
+    },
+    {
+      "target_kib": 16384,
+      "label": "k16384",
+      "frames": 23763,
+      "wal_bytes": 16860620,
+      "wal_mib": 16.08,
+      "p1_inproc": {
+        "outer_constructor_ms": {
+          "n": 7,
+          "min_ms": 2549.872,
+          "median_ms": 2709.495,
+          "p95_ms": 3102.671,
+          "max_ms": 3102.671,
+          "mean_ms": 2741.206,
+          "stdev_ms": 181.079,
+          "raw_ms": [
+            2549.872,
+            2577.537,
+            2599.105,
+            2813.196,
+            2709.495,
+            2836.567,
+            3102.671
+          ]
+        },
+        "app_init_ms": {
+          "n": 7,
+          "min_ms": 2549.862,
+          "median_ms": 2708.568,
+          "p95_ms": 3101.765,
+          "max_ms": 3101.765,
+          "mean_ms": 2740.374,
+          "stdev_ms": 180.944,
+          "raw_ms": [
+            2549.862,
+            2576.566,
+            2598.141,
+            2812.189,
+            2708.568,
+            2835.529,
+            3101.765
+          ]
+        },
+        "receipts_seen": 23763,
+        "replayed": 0
+      },
+      "p1_subprocess": {
+        "spawn_to_ready_ms": {
+          "n": 2,
+          "min_ms": 3040.979,
+          "median_ms": 3119.283,
+          "p95_ms": 3197.586,
+          "max_ms": 3197.586,
+          "mean_ms": 3119.283,
+          "stdev_ms": 78.304,
+          "raw_ms": [
+            3040.979,
+            3197.586
+          ]
+        },
+        "app_init_ms": {
+          "n": 2,
+          "min_ms": 2998.351,
+          "median_ms": 3062.64,
+          "p95_ms": 3126.928,
+          "max_ms": 3126.928,
+          "mean_ms": 3062.64,
+          "stdev_ms": 64.288,
+          "raw_ms": [
+            2998.351,
+            3126.928
+          ]
+        }
+      },
+      "p2_materialize": {
+        "dst": "/tmp/cedar-retention-lab/sweep/p2-k16384",
+        "anchor_through": 23763,
+        "receipts": 23763,
+        "receipt_index_bytes": 3648396,
+        "wal_before_bytes": 16860620,
+        "wal_after_bytes": 20,
+        "suffix_first_revision": null,
+        "mode": "anchored"
+      },
+      "p2_correctness_receipts_match_p1": true,
+      "p2_recovery": {
+        "recover_b_ms": {
+          "n": 7,
+          "min_ms": 96.215,
+          "median_ms": 96.751,
+          "p95_ms": 108.126,
+          "max_ms": 108.126,
+          "mean_ms": 99.494,
+          "stdev_ms": 4.728,
+          "raw_ms": [
+            105.653,
+            96.215,
+            96.53,
+            96.357,
+            108.126,
+            96.825,
+            96.751
+          ]
+        },
+        "receipts": 23763,
+        "mode": "anchored"
+      }
+    },
+    {
+      "target_kib": 30720,
+      "label": "k30720",
+      "frames": 44557,
+      "wal_bytes": 31624360,
+      "wal_mib": 30.159,
+      "p1_inproc": {
+        "outer_constructor_ms": {
+          "n": 7,
+          "min_ms": 4829.651,
+          "median_ms": 4859.588,
+          "p95_ms": 4947.064,
+          "max_ms": 4947.064,
+          "mean_ms": 4873.634,
+          "stdev_ms": 41.064,
+          "raw_ms": [
+            4947.064,
+            4889.762,
+            4859.588,
+            4829.651,
+            4912.683,
+            4839.767,
+            4836.921
+          ]
+        },
+        "app_init_ms": {
+          "n": 7,
+          "min_ms": 4827.77,
+          "median_ms": 4857.837,
+          "p95_ms": 4947.053,
+          "max_ms": 4947.053,
+          "mean_ms": 4872.03,
+          "stdev_ms": 41.607,
+          "raw_ms": [
+            4947.053,
+            4887.977,
+            4857.837,
+            4827.77,
+            4910.985,
+            4837.472,
+            4835.113
+          ]
+        },
+        "receipts_seen": 44557,
+        "replayed": 0
+      },
+      "p1_subprocess": {
+        "spawn_to_ready_ms": {
+          "n": 2,
+          "min_ms": 4963.37,
+          "median_ms": 4964.758,
+          "p95_ms": 4966.146,
+          "max_ms": 4966.146,
+          "mean_ms": 4964.758,
+          "stdev_ms": 1.388,
+          "raw_ms": [
+            4966.146,
+            4963.37
+          ]
+        },
+        "app_init_ms": {
+          "n": 2,
+          "min_ms": 4910.268,
+          "median_ms": 4914.31,
+          "p95_ms": 4918.352,
+          "max_ms": 4918.352,
+          "mean_ms": 4914.31,
+          "stdev_ms": 4.042,
+          "raw_ms": [
+            4910.268,
+            4918.352
+          ]
+        }
+      },
+      "p2_materialize": {
+        "dst": "/tmp/cedar-retention-lab/sweep/p2-k30720",
+        "anchor_through": 44557,
+        "receipts": 44557,
+        "receipt_index_bytes": 6850672,
+        "wal_before_bytes": 31624360,
+        "wal_after_bytes": 20,
+        "suffix_first_revision": null,
+        "mode": "anchored"
+      },
+      "p2_correctness_receipts_match_p1": true,
+      "p2_recovery": {
+        "recover_b_ms": {
+          "n": 7,
+          "min_ms": 184.542,
+          "median_ms": 203.336,
+          "p95_ms": 213.11,
+          "max_ms": 213.11,
+          "mean_ms": 198.179,
+          "stdev_ms": 10.926,
+          "raw_ms": [
+            203.336,
+            186.84,
+            204.608,
+            184.542,
+            208.112,
+            186.709,
+            213.11
+          ]
+        },
+        "receipts": 44557,
+        "mode": "anchored"
+      }
+    }
+  ]
+}

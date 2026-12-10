@@ -1,0 +1,199 @@
+[short] restart 1/9 ready=61.297ms app_init=9.374ms receipts=27/27 probes=14/14 complete=True
+[short] restart 2/9 ready=52.774ms app_init=9.492ms receipts=27/27 probes=14/14 complete=True
+[short] restart 3/9 ready=52.786ms app_init=9.913ms receipts=27/27 probes=14/14 complete=True
+[short] restart 4/9 ready=56.824ms app_init=8.411ms receipts=27/27 probes=14/14 complete=True
+[short] restart 5/9 ready=51.403ms app_init=8.399ms receipts=27/27 probes=14/14 complete=True
+[short] restart 6/9 ready=56.431ms app_init=11.05ms receipts=27/27 probes=14/14 complete=True
+[short] restart 7/9 ready=50.021ms app_init=8.915ms receipts=27/27 probes=14/14 complete=True
+[short] restart 8/9 ready=53.968ms app_init=9.003ms receipts=27/27 probes=14/14 complete=True
+[short] restart 9/9 ready=48.373ms app_init=8.589ms receipts=27/27 probes=14/14 complete=True
+[short] accept-clone 1/4 spawn->ready=54.701ms spawn->201=60.93ms publish_http=5.937ms
+[short] accept-clone 2/4 spawn->ready=48.445ms spawn->201=56.504ms publish_http=7.766ms
+[short] accept-clone 3/4 spawn->ready=53.744ms spawn->201=58.299ms publish_http=4.247ms
+[short] accept-clone 4/4 spawn->ready=56.015ms spawn->201=61.725ms publish_http=5.413ms
+[long] restart 1/9 ready=451.643ms app_init=403.641ms receipts=28/28 probes=14/14 complete=True
+[long] restart 2/9 ready=435.686ms app_init=395.339ms receipts=28/28 probes=14/14 complete=True
+[long] restart 3/9 ready=435.163ms app_init=392.458ms receipts=28/28 probes=14/14 complete=True
+[long] restart 4/9 ready=450.433ms app_init=404.684ms receipts=28/28 probes=14/14 complete=True
+[long] restart 5/9 ready=407.755ms app_init=369.293ms receipts=28/28 probes=14/14 complete=True
+[long] restart 6/9 ready=425.765ms app_init=385.471ms receipts=28/28 probes=14/14 complete=True
+[long] restart 7/9 ready=457.172ms app_init=411.77ms receipts=28/28 probes=14/14 complete=True
+[long] restart 8/9 ready=429.137ms app_init=385.817ms receipts=28/28 probes=14/14 complete=True
+[long] restart 9/9 ready=445.736ms app_init=384.372ms receipts=28/28 probes=14/14 complete=True
+[long] accept-clone 1/4 spawn->ready=667.427ms spawn->201=674.564ms publish_http=6.814ms
+[long] accept-clone 2/4 spawn->ready=453.569ms spawn->201=462.251ms publish_http=8.356ms
+[long] accept-clone 3/4 spawn->ready=419.174ms spawn->201=431.205ms publish_http=11.725ms
+[long] accept-clone 4/4 spawn->ready=426.993ms spawn->201=439.258ms publish_http=5.99ms
+{
+  "target_recovery_ms": 500.0,
+  "roles": {
+    "short": {
+      "golden_restart": {
+        "spawn_to_ready_ms": {
+          "n": 9,
+          "min_ms": 48.373,
+          "median_ms": 52.786,
+          "p95_ms": 61.297,
+          "max_ms": 61.297,
+          "mean_ms": 53.764,
+          "stdev_ms": 3.71,
+          "raw_ms": [
+            61.297,
+            52.774,
+            52.786,
+            56.824,
+            51.403,
+            56.431,
+            50.021,
+            53.968,
+            48.373
+          ]
+        },
+        "app_volume_init_ms": {
+          "n": 9,
+          "min_ms": 8.399,
+          "median_ms": 9.003,
+          "p95_ms": 11.05,
+          "max_ms": 11.05,
+          "mean_ms": 9.238,
+          "stdev_ms": 0.802,
+          "raw_ms": [
+            9.374,
+            9.492,
+            9.913,
+            8.411,
+            8.399,
+            11.05,
+            8.915,
+            9.003,
+            8.589
+          ]
+        },
+        "all_runs_complete": true,
+        "target_500ms": {
+          "ready_median_within": true,
+          "ready_max_within": true,
+          "app_init_median_within": true,
+          "app_init_max_within": true
+        }
+      },
+      "accept_clones": {
+        "spawn_to_first_publish_201_ms": {
+          "n": 4,
+          "min_ms": 56.504,
+          "median_ms": 59.614,
+          "p95_ms": 61.725,
+          "max_ms": 61.725,
+          "mean_ms": 59.364,
+          "stdev_ms": 2.082,
+          "raw_ms": [
+            60.93,
+            56.504,
+            58.299,
+            61.725
+          ]
+        },
+        "publish_http_ms": {
+          "n": 4,
+          "min_ms": 4.247,
+          "median_ms": 5.675,
+          "p95_ms": 7.766,
+          "max_ms": 7.766,
+          "mean_ms": 5.841,
+          "stdev_ms": 1.269,
+          "raw_ms": [
+            5.937,
+            7.766,
+            4.247,
+            5.413
+          ]
+        },
+        "all_receipts_ok": true
+      }
+    },
+    "long": {
+      "golden_restart": {
+        "spawn_to_ready_ms": {
+          "n": 9,
+          "min_ms": 407.755,
+          "median_ms": 435.686,
+          "p95_ms": 457.172,
+          "max_ms": 457.172,
+          "mean_ms": 437.61,
+          "stdev_ms": 14.618,
+          "raw_ms": [
+            451.643,
+            435.686,
+            435.163,
+            450.433,
+            407.755,
+            425.765,
+            457.172,
+            429.137,
+            445.736
+          ]
+        },
+        "app_volume_init_ms": {
+          "n": 9,
+          "min_ms": 369.293,
+          "median_ms": 392.458,
+          "p95_ms": 411.77,
+          "max_ms": 411.77,
+          "mean_ms": 392.538,
+          "stdev_ms": 12.25,
+          "raw_ms": [
+            403.641,
+            395.339,
+            392.458,
+            404.684,
+            369.293,
+            385.471,
+            411.77,
+            385.817,
+            384.372
+          ]
+        },
+        "all_runs_complete": true,
+        "target_500ms": {
+          "ready_median_within": true,
+          "ready_max_within": true,
+          "app_init_median_within": true,
+          "app_init_max_within": true
+        }
+      },
+      "accept_clones": {
+        "spawn_to_first_publish_201_ms": {
+          "n": 4,
+          "min_ms": 431.205,
+          "median_ms": 450.755,
+          "p95_ms": 674.564,
+          "max_ms": 674.564,
+          "mean_ms": 501.82,
+          "stdev_ms": 100.383,
+          "raw_ms": [
+            674.564,
+            462.251,
+            431.205,
+            439.258
+          ]
+        },
+        "publish_http_ms": {
+          "n": 4,
+          "min_ms": 5.99,
+          "median_ms": 7.585,
+          "p95_ms": 11.725,
+          "max_ms": 11.725,
+          "mean_ms": 8.221,
+          "stdev_ms": 2.194,
+          "raw_ms": [
+            6.814,
+            8.356,
+            11.725,
+            5.99
+          ]
+        },
+        "all_receipts_ok": true
+      }
+    }
+  }
+}

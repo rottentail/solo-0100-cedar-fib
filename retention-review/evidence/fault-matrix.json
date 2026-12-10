@@ -1,0 +1,870 @@
+{
+  "total": 15,
+  "passed": 15,
+  "failed": [],
+  "drills": [
+    {
+      "id": "F01",
+      "title": "P1 冷重启后全部历史回执可达（含已刷边界与后缀）",
+      "policy": "A 全量WAL",
+      "passed": true,
+      "evidence": {
+        "restart": {
+          "discarded_bytes": 0,
+          "elapsed_ms": 3.683,
+          "orphan_runs": 0,
+          "replayed": 2,
+          "revision": 63
+        },
+        "checks": {
+          "early": {
+            "request": "fm-early-0001",
+            "status": 200,
+            "ok": true,
+            "revision": 1
+          },
+          "boundary31": {
+            "request": "fm-cover-0030",
+            "status": 200,
+            "ok": true,
+            "revision": 31
+          },
+          "covered61": {
+            "request": "fm-cover-0060",
+            "status": 200,
+            "ok": true,
+            "revision": 61
+          },
+          "fm-suffix-a": {
+            "request": "fm-suffix-a",
+            "status": 200,
+            "ok": true,
+            "revision": 62
+          },
+          "fm-suffix-b": {
+            "request": "fm-suffix-b",
+            "status": 200,
+            "ok": true,
+            "revision": 63
+          }
+        },
+        "seed_retry": {
+          "repeated": true,
+          "revision": 1
+        },
+        "collision": {
+          "code": "request-reused",
+          "revision": 1
+        },
+        "probe_flint": {
+          "outlet": "flint",
+          "prefix": "198.51.100.128/25",
+          "published": 61
+        }
+      }
+    },
+    {
+      "id": "F02",
+      "title": "P2 锚定回收+回执索引：历史/边界/后缀回执与 P1 完全一致",
+      "policy": "B 锚定+回执索引",
+      "passed": true,
+      "evidence": {
+        "material": {
+          "dst": "/tmp/cedar-retention-lab/copies/f02-p2-receipts",
+          "anchor_through": 61,
+          "receipts": 63,
+          "receipt_index_bytes": 9248,
+          "wal_before_bytes": 20768,
+          "wal_after_bytes": 241,
+          "suffix_first_revision": 62,
+          "mode": "anchored"
+        },
+        "recover_b_ms": 0.373,
+        "mode": "anchored",
+        "state_frames": 2,
+        "replayed": 2,
+        "receipt_count": 63,
+        "special": {
+          "early": {
+            "present": true,
+            "matches_p1": true,
+            "revision": 1
+          },
+          "boundary31": {
+            "present": true,
+            "matches_p1": true,
+            "revision": 31
+          },
+          "covered61": {
+            "present": true,
+            "matches_p1": true,
+            "revision": 61
+          },
+          "fm-suffix-a": {
+            "present": true,
+            "matches_p1": true,
+            "revision": 62
+          },
+          "fm-suffix-b": {
+            "present": true,
+            "matches_p1": true,
+            "revision": 63
+          }
+        }
+      }
+    },
+    {
+      "id": "F03",
+      "title": "现状应用直接打开 P2 锚定 WAL 会拒启（政策 B 需应用改造，本任务不改应用）",
+      "policy": "A 应用 / B 布局",
+      "passed": true,
+      "evidence": {
+        "returncode": 2,
+        "stderr_tail": "卷启动失败：invalid journal header at byte 0\n",
+        "stdout_tail": "",
+        "needle": "invalid journal header at byte 0",
+        "rejected_as_expected": true
+      }
+    },
+    {
+      "id": "F04",
+      "title": "完整损坏帧·早期第1帧（rev1，已被段覆盖）：P1 严格拒启，不按半帧清理",
+      "policy": "A 全量WAL",
+      "passed": true,
+      "evidence": {
+        "flip": {
+          "path": "/tmp/cedar-retention-lab/copies/F04-corrupt-rev1/cedar.wal",
+          "frame_offset": 0,
+          "body_size": 316,
+          "byte_index": 25,
+          "original_byte": 101,
+          "flipped_to": 154
+        },
+        "returncode": 2,
+        "stderr_tail": "卷启动失败：invalid journal checksum at revision 1\n",
+        "stdout_tail": "",
+        "needle": "invalid journal checksum at revision 1",
+        "rejected_as_expected": true
+      }
+    },
+    {
+      "id": "F05",
+      "title": "完整损坏帧·刷段边界帧（rev31）：P1 严格拒启，不按半帧清理",
+      "policy": "A 全量WAL",
+      "passed": true,
+      "evidence": {
+        "flip": {
+          "path": "/tmp/cedar-retention-lab/copies/F05-corrupt-rev31/cedar.wal",
+          "frame_offset": 10100,
+          "body_size": 317,
+          "byte_index": 10125,
+          "original_byte": 101,
+          "flipped_to": 154
+        },
+        "returncode": 2,
+        "stderr_tail": "卷启动失败：invalid journal checksum at revision 31\n",
+        "stdout_tail": "",
+        "needle": "invalid journal checksum at revision 31",
+        "rejected_as_expected": true
+      }
+    },
+    {
+      "id": "F06",
+      "title": "完整损坏帧·刷段后后缀帧（rev62）：P1 严格拒启，不按半帧清理",
+      "policy": "A 全量WAL",
+      "passed": true,
+      "evidence": {
+        "flip": {
+          "path": "/tmp/cedar-retention-lab/copies/F06-corrupt-rev62/cedar.wal",
+          "frame_offset": 20547,
+          "body_size": 95,
+          "byte_index": 20572,
+          "original_byte": 101,
+          "flipped_to": 154
+        },
+        "returncode": 2,
+        "stderr_tail": "卷启动失败：invalid journal checksum at revision 62\n",
+        "stdout_tail": "",
+        "needle": "invalid journal checksum at revision 62",
+        "rejected_as_expected": true
+      }
+    },
+    {
+      "id": "F07",
+      "title": "P2 回执索引完整坏帧：严格拒绝恢复（与 WAL 同等级校验）",
+      "policy": "B 锚定+回执索引",
+      "passed": true,
+      "evidence": {
+        "flip": {
+          "path": "/tmp/cedar-retention-lab/copies/F07-p2-bad-receipt/cedar.receipts",
+          "frame_offset": 0,
+          "body_size": 126,
+          "byte_index": 25,
+          "original_byte": 110,
+          "flipped_to": 145
+        },
+        "error": "invalid receipt-index checksum at seq 1"
+      }
+    },
+    {
+      "id": "F08",
+      "title": "P2 锚定 WAL 后缀完整坏帧：严格拒恢复",
+      "policy": "B 锚定+回执索引",
+      "passed": true,
+      "evidence": {
+        "flip": {
+          "path": "/tmp/cedar-retention-lab/copies/F08-p2-bad-suffix/cedar.wal",
+          "frame_offset": 20,
+          "body_size": 95,
+          "byte_index": 45,
+          "original_byte": 101,
+          "flipped_to": 154
+        },
+        "error": "invalid WAL checksum at revision 62"
+      }
+    },
+    {
+      "id": "F09",
+      "title": "末尾不足一帧（6 字节坏头）：清理后完整回执与转发保留，可继续发布",
+      "policy": "A 全量WAL",
+      "passed": true,
+      "evidence": {
+        "restart": {
+          "discarded_bytes": 6,
+          "elapsed_ms": 10.718,
+          "orphan_runs": 0,
+          "replayed": 2,
+          "revision": 63
+        },
+        "early_receipt_ok": true,
+        "probe": {
+          "outlet": "flint",
+          "prefix": "198.51.100.128/25",
+          "published": 61
+        },
+        "new_publish_revision": 64
+      }
+    },
+    {
+      "id": "F10",
+      "title": "刷段作业中 SIGKILL 竞态 8 次：任一崩溃点后重启均恢复代次/回执/命中并可发布",
+      "policy": "A 全量WAL + 段协议",
+      "passed": true,
+      "evidence": {
+        "attempts": [
+          {
+            "attempt": 1,
+            "kill_delay_s": 0.0,
+            "revision_before": 16,
+            "job": "da36845455fc55f8a8",
+            "killed": true,
+            "manifest_through": 0,
+            "manifest_runs": 0,
+            "layer_files_on_disk": [],
+            "temp_files": [],
+            "crash_state": "before-segment-or-clean",
+            "restart_facts": {
+              "discarded_bytes": 0,
+              "elapsed_ms": 33.718,
+              "orphan_runs": 0,
+              "replayed": 16,
+              "revision": 16
+            },
+            "restart_revision": 16,
+            "receipts": 16,
+            "probes": [
+              {
+                "address": "10.3.7.5",
+                "expected_prefix": "10.3.7.0/24",
+                "hit": [
+                  "10.3.7.0/24",
+                  "oak"
+                ],
+                "ok": true
+              },
+              {
+                "address": "10.15.250.9",
+                "expected_prefix": "10.15.250.0/24",
+                "hit": [
+                  "10.15.250.0/24",
+                  "oak"
+                ],
+                "ok": true
+              },
+              {
+                "address": "10.0.0.1",
+                "expected_prefix": "10.0.0.0/24",
+                "hit": [
+                  "10.0.0.0/24",
+                  "oak"
+                ],
+                "ok": true
+              },
+              {
+                "address": "10.7.200.200",
+                "expected_prefix": "10.7.200.0/24",
+                "hit": [
+                  "10.7.200.0/24",
+                  "oak"
+                ],
+                "ok": true
+              }
+            ],
+            "publish_after_recovery_rev": 17,
+            "recovered_ok": true
+          },
+          {
+            "attempt": 2,
+            "kill_delay_s": 0.002,
+            "revision_before": 16,
+            "job": "9b1346f675234ce756",
+            "killed": true,
+            "manifest_through": 0,
+            "manifest_runs": 0,
+            "layer_files_on_disk": [],
+            "temp_files": [],
+            "crash_state": "before-segment-or-clean",
+            "restart_facts": {
+              "discarded_bytes": 0,
+              "elapsed_ms": 23.414,
+              "orphan_runs": 0,
+              "replayed": 16,
+              "revision": 16
+            },
+            "restart_revision": 16,
+            "receipts": 16,
+            "probes": [
+              {
+                "address": "10.3.7.5",
+                "expected_prefix": "10.3.7.0/24",
+                "hit": [
+                  "10.3.7.0/24",
+                  "oak"
+                ],
+                "ok": true
+              },
+              {
+                "address": "10.15.250.9",
+                "expected_prefix": "10.15.250.0/24",
+                "hit": [
+                  "10.15.250.0/24",
+                  "oak"
+                ],
+                "ok": true
+              },
+              {
+                "address": "10.0.0.1",
+                "expected_prefix": "10.0.0.0/24",
+                "hit": [
+                  "10.0.0.0/24",
+                  "oak"
+                ],
+                "ok": true
+              },
+              {
+                "address": "10.7.200.200",
+                "expected_prefix": "10.7.200.0/24",
+                "hit": [
+                  "10.7.200.0/24",
+                  "oak"
+                ],
+                "ok": true
+              }
+            ],
+            "publish_after_recovery_rev": 17,
+            "recovered_ok": true
+          },
+          {
+            "attempt": 3,
+            "kill_delay_s": 0.005,
+            "revision_before": 16,
+            "job": "d55d84aa1f2f378f5c",
+            "killed": true,
+            "manifest_through": 0,
+            "manifest_runs": 0,
+            "layer_files_on_disk": [],
+            "temp_files": [],
+            "crash_state": "before-segment-or-clean",
+            "restart_facts": {
+              "discarded_bytes": 0,
+              "elapsed_ms": 23.761,
+              "orphan_runs": 0,
+              "replayed": 16,
+              "revision": 16
+            },
+            "restart_revision": 16,
+            "receipts": 16,
+            "probes": [
+              {
+                "address": "10.3.7.5",
+                "expected_prefix": "10.3.7.0/24",
+                "hit": [
+                  "10.3.7.0/24",
+                  "oak"
+                ],
+                "ok": true
+              },
+              {
+                "address": "10.15.250.9",
+                "expected_prefix": "10.15.250.0/24",
+                "hit": [
+                  "10.15.250.0/24",
+                  "oak"
+                ],
+                "ok": true
+              },
+              {
+                "address": "10.0.0.1",
+                "expected_prefix": "10.0.0.0/24",
+                "hit": [
+                  "10.0.0.0/24",
+                  "oak"
+                ],
+                "ok": true
+              },
+              {
+                "address": "10.7.200.200",
+                "expected_prefix": "10.7.200.0/24",
+                "hit": [
+                  "10.7.200.0/24",
+                  "oak"
+                ],
+                "ok": true
+              }
+            ],
+            "publish_after_recovery_rev": 17,
+            "recovered_ok": true
+          },
+          {
+            "attempt": 4,
+            "kill_delay_s": 0.01,
+            "revision_before": 16,
+            "job": "b01f056e0fab816c58",
+            "killed": true,
+            "manifest_through": 0,
+            "manifest_runs": 0,
+            "layer_files_on_disk": [
+              "layer-f537601ffdb246eea8cc2f7a079b2126.run"
+            ],
+            "temp_files": [
+              ".cedar-h3il35sg"
+            ],
+            "crash_state": "segment-renamed-manifest-old",
+            "restart_facts": {
+              "discarded_bytes": 0,
+              "elapsed_ms": 27.741,
+              "orphan_runs": 1,
+              "replayed": 16,
+              "revision": 16
+            },
+            "restart_revision": 16,
+            "receipts": 16,
+            "probes": [
+              {
+                "address": "10.3.7.5",
+                "expected_prefix": "10.3.7.0/24",
+                "hit": [
+                  "10.3.7.0/24",
+                  "oak"
+                ],
+                "ok": true
+              },
+              {
+                "address": "10.15.250.9",
+                "expected_prefix": "10.15.250.0/24",
+                "hit": [
+                  "10.15.250.0/24",
+                  "oak"
+                ],
+                "ok": true
+              },
+              {
+                "address": "10.0.0.1",
+                "expected_prefix": "10.0.0.0/24",
+                "hit": [
+                  "10.0.0.0/24",
+                  "oak"
+                ],
+                "ok": true
+              },
+              {
+                "address": "10.7.200.200",
+                "expected_prefix": "10.7.200.0/24",
+                "hit": [
+                  "10.7.200.0/24",
+                  "oak"
+                ],
+                "ok": true
+              }
+            ],
+            "publish_after_recovery_rev": 17,
+            "recovered_ok": true
+          },
+          {
+            "attempt": 5,
+            "kill_delay_s": 0.02,
+            "revision_before": 16,
+            "job": "a615123ab0e0f8ac73",
+            "killed": true,
+            "manifest_through": 16,
+            "manifest_runs": 1,
+            "layer_files_on_disk": [
+              "layer-d56d8901d4de49cbb27b55084a17b9b9.run"
+            ],
+            "temp_files": [],
+            "crash_state": "checkpoint-installed",
+            "restart_facts": {
+              "discarded_bytes": 0,
+              "elapsed_ms": 40.466,
+              "orphan_runs": 0,
+              "replayed": 0,
+              "revision": 16
+            },
+            "restart_revision": 16,
+            "receipts": 16,
+            "probes": [
+              {
+                "address": "10.3.7.5",
+                "expected_prefix": "10.3.7.0/24",
+                "hit": [
+                  "10.3.7.0/24",
+                  "oak"
+                ],
+                "ok": true
+              },
+              {
+                "address": "10.15.250.9",
+                "expected_prefix": "10.15.250.0/24",
+                "hit": [
+                  "10.15.250.0/24",
+                  "oak"
+                ],
+                "ok": true
+              },
+              {
+                "address": "10.0.0.1",
+                "expected_prefix": "10.0.0.0/24",
+                "hit": [
+                  "10.0.0.0/24",
+                  "oak"
+                ],
+                "ok": true
+              },
+              {
+                "address": "10.7.200.200",
+                "expected_prefix": "10.7.200.0/24",
+                "hit": [
+                  "10.7.200.0/24",
+                  "oak"
+                ],
+                "ok": true
+              }
+            ],
+            "publish_after_recovery_rev": 17,
+            "recovered_ok": true
+          },
+          {
+            "attempt": 6,
+            "kill_delay_s": 0.03,
+            "revision_before": 16,
+            "job": "76b21f8bf369d0edab",
+            "killed": true,
+            "manifest_through": 16,
+            "manifest_runs": 1,
+            "layer_files_on_disk": [
+              "layer-5975fb1f02a24e06a95f4e562e32577f.run"
+            ],
+            "temp_files": [],
+            "crash_state": "checkpoint-installed",
+            "restart_facts": {
+              "discarded_bytes": 0,
+              "elapsed_ms": 37.722,
+              "orphan_runs": 0,
+              "replayed": 0,
+              "revision": 16
+            },
+            "restart_revision": 16,
+            "receipts": 16,
+            "probes": [
+              {
+                "address": "10.3.7.5",
+                "expected_prefix": "10.3.7.0/24",
+                "hit": [
+                  "10.3.7.0/24",
+                  "oak"
+                ],
+                "ok": true
+              },
+              {
+                "address": "10.15.250.9",
+                "expected_prefix": "10.15.250.0/24",
+                "hit": [
+                  "10.15.250.0/24",
+                  "oak"
+                ],
+                "ok": true
+              },
+              {
+                "address": "10.0.0.1",
+                "expected_prefix": "10.0.0.0/24",
+                "hit": [
+                  "10.0.0.0/24",
+                  "oak"
+                ],
+                "ok": true
+              },
+              {
+                "address": "10.7.200.200",
+                "expected_prefix": "10.7.200.0/24",
+                "hit": [
+                  "10.7.200.0/24",
+                  "oak"
+                ],
+                "ok": true
+              }
+            ],
+            "publish_after_recovery_rev": 17,
+            "recovered_ok": true
+          },
+          {
+            "attempt": 7,
+            "kill_delay_s": 0.05,
+            "revision_before": 16,
+            "job": "2af9f4d61c3dd448a9",
+            "killed": true,
+            "manifest_through": 16,
+            "manifest_runs": 1,
+            "layer_files_on_disk": [
+              "layer-aa0f6708b8c74d1cafda09dd020bca19.run"
+            ],
+            "temp_files": [],
+            "crash_state": "checkpoint-installed",
+            "restart_facts": {
+              "discarded_bytes": 0,
+              "elapsed_ms": 40.872,
+              "orphan_runs": 0,
+              "replayed": 0,
+              "revision": 16
+            },
+            "restart_revision": 16,
+            "receipts": 16,
+            "probes": [
+              {
+                "address": "10.3.7.5",
+                "expected_prefix": "10.3.7.0/24",
+                "hit": [
+                  "10.3.7.0/24",
+                  "oak"
+                ],
+                "ok": true
+              },
+              {
+                "address": "10.15.250.9",
+                "expected_prefix": "10.15.250.0/24",
+                "hit": [
+                  "10.15.250.0/24",
+                  "oak"
+                ],
+                "ok": true
+              },
+              {
+                "address": "10.0.0.1",
+                "expected_prefix": "10.0.0.0/24",
+                "hit": [
+                  "10.0.0.0/24",
+                  "oak"
+                ],
+                "ok": true
+              },
+              {
+                "address": "10.7.200.200",
+                "expected_prefix": "10.7.200.0/24",
+                "hit": [
+                  "10.7.200.0/24",
+                  "oak"
+                ],
+                "ok": true
+              }
+            ],
+            "publish_after_recovery_rev": 17,
+            "recovered_ok": true
+          },
+          {
+            "attempt": 8,
+            "kill_delay_s": 0.08,
+            "revision_before": 16,
+            "job": "432b0ecc6051893b8c",
+            "killed": true,
+            "manifest_through": 16,
+            "manifest_runs": 1,
+            "layer_files_on_disk": [
+              "layer-e2f918e4b1364d62a2d5c021d7567c95.run"
+            ],
+            "temp_files": [],
+            "crash_state": "checkpoint-installed",
+            "restart_facts": {
+              "discarded_bytes": 0,
+              "elapsed_ms": 38.672,
+              "orphan_runs": 0,
+              "replayed": 0,
+              "revision": 16
+            },
+            "restart_revision": 16,
+            "receipts": 16,
+            "probes": [
+              {
+                "address": "10.3.7.5",
+                "expected_prefix": "10.3.7.0/24",
+                "hit": [
+                  "10.3.7.0/24",
+                  "oak"
+                ],
+                "ok": true
+              },
+              {
+                "address": "10.15.250.9",
+                "expected_prefix": "10.15.250.0/24",
+                "hit": [
+                  "10.15.250.0/24",
+                  "oak"
+                ],
+                "ok": true
+              },
+              {
+                "address": "10.0.0.1",
+                "expected_prefix": "10.0.0.0/24",
+                "hit": [
+                  "10.0.0.0/24",
+                  "oak"
+                ],
+                "ok": true
+              },
+              {
+                "address": "10.7.200.200",
+                "expected_prefix": "10.7.200.0/24",
+                "hit": [
+                  "10.7.200.0/24",
+                  "oak"
+                ],
+                "ok": true
+              }
+            ],
+            "publish_after_recovery_rev": 17,
+            "recovered_ok": true
+          }
+        ],
+        "crash_states_seen": [
+          "before-segment-or-clean",
+          "checkpoint-installed",
+          "segment-renamed-manifest-old"
+        ]
+      }
+    },
+    {
+      "id": "F11a",
+      "title": "确定性崩溃点·段临时文件残留：不参与引用，重启正常接单（临时文件不自动回收，运维需知晓）",
+      "policy": "A 段原子写",
+      "passed": true,
+      "evidence": {
+        "restart": {
+          "discarded_bytes": 0,
+          "elapsed_ms": 22.938,
+          "orphan_runs": 0,
+          "replayed": 16,
+          "revision": 16
+        },
+        "temp_files_after": [
+          ".cedar-leftover-temp"
+        ]
+      }
+    },
+    {
+      "id": "F11b",
+      "title": "确定性崩溃点·段已改名但清单未安装：重启按 WAL 重建活动层并清理未引用段",
+      "policy": "A 清单+收集",
+      "passed": true,
+      "evidence": {
+        "new_layer": "layer-390778c67dbd4ac4af76441bf1ece51b.run",
+        "layers_before": [
+          "layer-390778c67dbd4ac4af76441bf1ece51b.run"
+        ],
+        "layers_after": [],
+        "restart": {
+          "discarded_bytes": 0,
+          "elapsed_ms": 26.007,
+          "orphan_runs": 1,
+          "replayed": 16,
+          "revision": 16
+        },
+        "probe": {
+          "outlet": "oak",
+          "prefix": "10.10.10.0/24",
+          "published": 11
+        }
+      }
+    },
+    {
+      "id": "F11c",
+      "title": "确定性崩溃点·压实清单已安装、旧段未收集：下次启动收集 2 个旧段，票/回执/命中不变",
+      "policy": "A 压实协议",
+      "passed": true,
+      "evidence": {
+        "old_files_before_collect": [
+          "layer-53bab895cc45441d9e4dcfefd82cf33d.run",
+          "layer-9e894e7ad82847fabe8ab52999fec0d3.run",
+          "layer-e8cecdbbd4744974833ad11dd027a33e.run"
+        ],
+        "files_after": [
+          "layer-e8cecdbbd4744974833ad11dd027a33e.run"
+        ],
+        "restart": {
+          "discarded_bytes": 0,
+          "elapsed_ms": 5.411,
+          "orphan_runs": 2,
+          "replayed": 0,
+          "revision": 49
+        },
+        "receipt_revision": 1,
+        "probe": {
+          "outlet": "flint",
+          "prefix": "198.51.100.128/25",
+          "published": 49
+        }
+      }
+    },
+    {
+      "id": "F12a",
+      "title": "P2 崩溃点·回执索引已持久化而 WAL 尚未回收：旧全量链+索引合并恢复，结论不丢",
+      "policy": "B 锚定+回执索引",
+      "passed": true,
+      "evidence": {
+        "material": {
+          "dst": "/tmp/cedar-retention-lab/copies/F12a-p2-legacy-merge",
+          "anchor_through": 61,
+          "receipts": 63,
+          "receipt_index_bytes": 9248,
+          "wal_before_bytes": 20768,
+          "wal_after_bytes": 20768,
+          "suffix_first_revision": 62,
+          "mode": "legacy-full-wal+index"
+        },
+        "mode": "legacy",
+        "state_frames": 63,
+        "replayed": 2,
+        "receipts": 63
+      }
+    },
+    {
+      "id": "F12b",
+      "title": "P2 旋转若留下半截后缀：参考模型只认完整帧并报告 10 字节尾；正式协议须用原子改名避免此态",
+      "policy": "B 旋转协议约束",
+      "passed": true,
+      "evidence": {
+        "mode": "anchored",
+        "state_frames": 0,
+        "tail_dropped_bytes": 10,
+        "wal_bytes": 30
+      }
+    }
+  ]
+}

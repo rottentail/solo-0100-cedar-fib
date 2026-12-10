@@ -1,0 +1,92 @@
+=== sweep target 48 KiB ===
+  built P1: frames=69 wal=48566 bytes
+  P1 in-proc app_init median=7.292ms max=7.613ms
+  P1 subprocess ready median=51.327ms
+  P2 materialize mode=anchored index=10203B wal 48566->20B receipts_match=True recover_b median=0.308ms
+=== sweep target 1024 KiB ===
+  built P1: frames=1487 wal=1051686 bytes
+  P1 in-proc app_init median=159.507ms max=191.423ms
+  P1 subprocess ready median=211.114ms
+  P2 materialize mode=anchored index=224917B wal 1051686->20B receipts_match=True recover_b median=6.077ms
+=== sweep target 2048 KiB ===
+  built P1: frames=2974 wal=2104482 bytes
+  P1 in-proc app_init median=320.393ms max=345.238ms
+  P1 subprocess ready median=368.507ms
+  P2 materialize mode=anchored index=450941B wal 2104482->20B receipts_match=True recover_b median=11.774ms
+=== sweep target 3072 KiB ===
+  built P1: frames=4462 wal=3157986 bytes
+  P1 in-proc app_init median=476.177ms max=494.754ms
+  P1 subprocess ready median=534.685ms
+  P2 materialize mode=anchored index=677117B wal 3157986->20B receipts_match=True recover_b median=18.828ms
+=== sweep target 4096 KiB ===
+  built P1: frames=5949 wal=4210782 bytes
+  P1 in-proc app_init median=643.767ms max=645.748ms
+  P1 subprocess ready median=691.654ms
+  P2 materialize mode=anchored index=903141B wal 4210782->20B receipts_match=True recover_b median=23.504ms
+=== sweep target 8192 KiB ===
+  built P1: frames=11898 wal=8424572 bytes
+  P1 in-proc app_init median=1283.72ms max=1455.141ms
+  P1 subprocess ready median=1340.465ms
+  P2 materialize mode=anchored index=1809288B wal 8424572->20B receipts_match=True recover_b median=47.118ms
+=== sweep target 16384 KiB ===
+  built P1: frames=23763 wal=16860620 bytes
+  P1 in-proc app_init median=2708.568ms max=3101.765ms
+  P1 subprocess ready median=3119.283ms
+  P2 materialize mode=anchored index=3648396B wal 16860620->20B receipts_match=True recover_b median=96.751ms
+=== sweep target 30720 KiB ===
+  built P1: frames=44557 wal=31624360 bytes
+  P1 in-proc app_init median=4857.837ms max=4947.053ms
+  P1 subprocess ready median=4964.758ms
+  P2 materialize mode=anchored index=6850672B wal 31624360->20B receipts_match=True recover_b median=203.336ms
+{
+  "curve": [
+    [
+      0.046,
+      7.292,
+      69
+    ],
+    [
+      1.003,
+      159.507,
+      1487
+    ],
+    [
+      2.007,
+      320.393,
+      2974
+    ],
+    [
+      3.012,
+      476.177,
+      4462
+    ],
+    [
+      4.016,
+      643.767,
+      5949
+    ],
+    [
+      8.034,
+      1283.72,
+      11898
+    ],
+    [
+      16.08,
+      2708.568,
+      23763
+    ],
+    [
+      30.159,
+      4857.837,
+      44557
+    ]
+  ],
+  "crossover": {
+    "at_wal_mib": 3.15,
+    "at_frames": 4673,
+    "bracket_ms": [
+      476.177,
+      643.767
+    ]
+  }
+}

@@ -1,0 +1,853 @@
+{
+  "role": "witness",
+  "volume": "/tmp/cedar-retention-lab/witness-lab/witness",
+  "config": {
+    "n_rounds": 900,
+    "cp_every": 300,
+    "cover_prefixes": 14,
+    "frame_body_example_bytes": 690
+  },
+  "final_revision": 901,
+  "final_through": 901,
+  "final_active": 0,
+  "final_layers": [
+    {
+      "bytes": 488,
+      "digest": "ba5e5a441ce86e3ac859f8d584d5bd1f05af68eea91b5497791df0308cf92183",
+      "entries": 14,
+      "name": "layer-f5cd0c4be04744a1b3519392e7555ba9.run",
+      "through": 901
+    }
+  ],
+  "receipts_in_memory": 901,
+  "wal": {
+    "path": "/tmp/cedar-retention-lab/witness-lab/witness/cedar.wal",
+    "bytes": 641394,
+    "frames": 901,
+    "first_revision": 1,
+    "last_revision": 901,
+    "trailing_bytes": 0,
+    "avg_frame_bytes": 711.9
+  },
+  "volume_dir_bytes": 642204,
+  "files": [
+    {
+      "name": "cedar.lock",
+      "bytes": 0
+    },
+    {
+      "name": "cedar.manifest",
+      "bytes": 322
+    },
+    {
+      "name": "cedar.wal",
+      "bytes": 641394
+    },
+    {
+      "name": "layer-f5cd0c4be04744a1b3519392e7555ba9.run",
+      "bytes": 488
+    }
+  ],
+  "publish_http_ms": {
+    "n": 901,
+    "min": 1.325,
+    "median": 1.854,
+    "p95": 2.753,
+    "max": 7.082,
+    "sum_s": 1.779
+  },
+  "maintenance_events": [
+    {
+      "at_round": 300,
+      "action": "checkpoint",
+      "job": {
+        "action": "checkpoint",
+        "changed": true,
+        "elapsed_ms": 4.989,
+        "job": "3fe46e741c03a12e34",
+        "removed": 0,
+        "state": "done",
+        "through": 301
+      },
+      "state_after": {
+        "revision": 301,
+        "through": 301,
+        "active": 0,
+        "layers": 1,
+        "wal_bytes": 214194,
+        "restart_replayed": 0
+      }
+    },
+    {
+      "at_round": 600,
+      "action": "checkpoint",
+      "job": {
+        "action": "checkpoint",
+        "changed": true,
+        "elapsed_ms": 5.711,
+        "job": "2fa17932b6aacdbd8d",
+        "removed": 0,
+        "state": "done",
+        "through": 601
+      },
+      "state_after": {
+        "revision": 601,
+        "through": 601,
+        "active": 0,
+        "layers": 2,
+        "wal_bytes": 427794,
+        "restart_replayed": 0
+      }
+    },
+    {
+      "at_round": 900,
+      "action": "checkpoint",
+      "job": {
+        "action": "checkpoint",
+        "changed": true,
+        "elapsed_ms": 4.821,
+        "job": "1f542a0aa77f5bbdd2",
+        "removed": 0,
+        "state": "done",
+        "through": 901
+      },
+      "state_after": {
+        "revision": 901,
+        "through": 901,
+        "active": 0,
+        "layers": 3,
+        "wal_bytes": 641394,
+        "restart_replayed": 0
+      }
+    },
+    {
+      "at_round": 900,
+      "action": "compact",
+      "job": {
+        "action": "compact",
+        "changed": true,
+        "elapsed_ms": 7.836,
+        "job": "5718f099d02a035efe",
+        "removed": 3,
+        "state": "done",
+        "through": 901
+      },
+      "state_after": {
+        "revision": 901,
+        "through": 901,
+        "active": 0,
+        "layers": 1,
+        "wal_bytes": 641394
+      }
+    },
+    {
+      "at_round": 900,
+      "action": "final-checkpoint",
+      "job": {
+        "action": "checkpoint",
+        "changed": false,
+        "elapsed_ms": 0.006,
+        "job": "954b169700157f3a38",
+        "removed": 0,
+        "state": "done",
+        "through": 901
+      },
+      "state_after": {
+        "revision": 901,
+        "through": 901,
+        "active": 0,
+        "layers": 1,
+        "wal_bytes": 641394
+      }
+    },
+    {
+      "at_round": 900,
+      "action": "final-compact",
+      "job": {
+        "action": "compact",
+        "changed": false,
+        "elapsed_ms": 0.005,
+        "job": "c8c54d049d63ae08d4",
+        "removed": 0,
+        "state": "done",
+        "through": 901
+      },
+      "state_after": {
+        "revision": 901,
+        "through": 901,
+        "active": 0,
+        "layers": 1,
+        "wal_bytes": 641394
+      }
+    }
+  ],
+  "witnesses": [
+    {
+      "kind": "seed",
+      "request": "witness-seed",
+      "payload": {
+        "base": 0,
+        "request": "witness-seed",
+        "changes": [
+          {
+            "prefix": "0.0.0.0/0",
+            "outlet": "core4"
+          },
+          {
+            "prefix": "::/0",
+            "outlet": "core6"
+          },
+          {
+            "prefix": "10.0.0.0/8",
+            "outlet": "oak"
+          },
+          {
+            "prefix": "172.16.0.0/12",
+            "outlet": "oak"
+          },
+          {
+            "prefix": "198.51.100.0/24",
+            "outlet": "amber"
+          },
+          {
+            "prefix": "198.51.100.128/25",
+            "outlet": "flint"
+          },
+          {
+            "prefix": "198.51.100.192/26",
+            "outlet": "flint"
+          },
+          {
+            "prefix": "198.51.100.192/27",
+            "outlet": "cedar"
+          },
+          {
+            "prefix": "203.0.113.0/24",
+            "outlet": "birch"
+          },
+          {
+            "prefix": "203.0.113.0/25",
+            "outlet": "birch-edge"
+          },
+          {
+            "prefix": "2001:db8::/32",
+            "outlet": "spruce"
+          },
+          {
+            "prefix": "2001:db8:0:1::/64",
+            "outlet": "spruce"
+          },
+          {
+            "prefix": "2001:db8:0:1::1/128",
+            "outlet": "cedar6"
+          },
+          {
+            "prefix": "2001:db8:abcd::/48",
+            "outlet": "larch"
+          }
+        ]
+      },
+      "receipt": {
+        "revision": 1,
+        "request": "witness-seed",
+        "digest": "e5df1a9f8dbc3938ad14c24e56c043bd5008e37088dffd273c67eaa222dd1e53",
+        "count": 14
+      },
+      "http_ms": 7.082
+    },
+    {
+      "kind": "cover-milestone",
+      "round": 1,
+      "request": "witness-cover-000001",
+      "payload": {
+        "base": 1,
+        "request": "witness-cover-000001",
+        "changes": [
+          {
+            "prefix": "0.0.0.0/0",
+            "outlet": "core4"
+          },
+          {
+            "prefix": "::/0",
+            "outlet": "core6"
+          },
+          {
+            "prefix": "10.0.0.0/8",
+            "outlet": "oak"
+          },
+          {
+            "prefix": "172.16.0.0/12",
+            "outlet": "oak"
+          },
+          {
+            "prefix": "198.51.100.0/24",
+            "outlet": "amber"
+          },
+          {
+            "prefix": "198.51.100.128/25",
+            "outlet": "flint"
+          },
+          {
+            "prefix": "198.51.100.192/26",
+            "outlet": "flint"
+          },
+          {
+            "prefix": "198.51.100.192/27",
+            "outlet": "cedar"
+          },
+          {
+            "prefix": "203.0.113.0/24",
+            "outlet": "birch"
+          },
+          {
+            "prefix": "203.0.113.0/25",
+            "outlet": "birch-edge"
+          },
+          {
+            "prefix": "2001:db8::/32",
+            "outlet": "spruce"
+          },
+          {
+            "prefix": "2001:db8:0:1::/64",
+            "outlet": "spruce"
+          },
+          {
+            "prefix": "2001:db8:0:1::1/128",
+            "outlet": "cedar6"
+          },
+          {
+            "prefix": "2001:db8:abcd::/48",
+            "outlet": "larch"
+          }
+        ]
+      },
+      "receipt": {
+        "revision": 2,
+        "request": "witness-cover-000001",
+        "digest": "a076d3188cb0269989977551eb4db9c8150acebbfcc3effe1f47d11605bcf3d2",
+        "count": 14
+      },
+      "http_ms": 3.657
+    },
+    {
+      "kind": "cover-milestone",
+      "round": 225,
+      "request": "witness-cover-000225",
+      "payload": {
+        "base": 225,
+        "request": "witness-cover-000225",
+        "changes": [
+          {
+            "prefix": "0.0.0.0/0",
+            "outlet": "core4"
+          },
+          {
+            "prefix": "::/0",
+            "outlet": "core6"
+          },
+          {
+            "prefix": "10.0.0.0/8",
+            "outlet": "oak"
+          },
+          {
+            "prefix": "172.16.0.0/12",
+            "outlet": "oak"
+          },
+          {
+            "prefix": "198.51.100.0/24",
+            "outlet": "amber"
+          },
+          {
+            "prefix": "198.51.100.128/25",
+            "outlet": "flint"
+          },
+          {
+            "prefix": "198.51.100.192/26",
+            "outlet": "flint"
+          },
+          {
+            "prefix": "198.51.100.192/27",
+            "outlet": "cedar"
+          },
+          {
+            "prefix": "203.0.113.0/24",
+            "outlet": "birch"
+          },
+          {
+            "prefix": "203.0.113.0/25",
+            "outlet": "birch-edge"
+          },
+          {
+            "prefix": "2001:db8::/32",
+            "outlet": "spruce"
+          },
+          {
+            "prefix": "2001:db8:0:1::/64",
+            "outlet": "spruce"
+          },
+          {
+            "prefix": "2001:db8:0:1::1/128",
+            "outlet": "cedar6"
+          },
+          {
+            "prefix": "2001:db8:abcd::/48",
+            "outlet": "larch"
+          }
+        ]
+      },
+      "receipt": {
+        "revision": 226,
+        "request": "witness-cover-000225",
+        "digest": "8075cd38bebb8fe938b7070d773b87724132b20d36895cf2a2fb8e7d4ce97636",
+        "count": 14
+      },
+      "http_ms": 1.627
+    },
+    {
+      "kind": "cover-milestone",
+      "round": 450,
+      "request": "witness-cover-000450",
+      "payload": {
+        "base": 450,
+        "request": "witness-cover-000450",
+        "changes": [
+          {
+            "prefix": "0.0.0.0/0",
+            "outlet": "core4"
+          },
+          {
+            "prefix": "::/0",
+            "outlet": "core6"
+          },
+          {
+            "prefix": "10.0.0.0/8",
+            "outlet": "oak"
+          },
+          {
+            "prefix": "172.16.0.0/12",
+            "outlet": "oak"
+          },
+          {
+            "prefix": "198.51.100.0/24",
+            "outlet": "amber"
+          },
+          {
+            "prefix": "198.51.100.128/25",
+            "outlet": "flint"
+          },
+          {
+            "prefix": "198.51.100.192/26",
+            "outlet": "flint"
+          },
+          {
+            "prefix": "198.51.100.192/27",
+            "outlet": "cedar"
+          },
+          {
+            "prefix": "203.0.113.0/24",
+            "outlet": "birch"
+          },
+          {
+            "prefix": "203.0.113.0/25",
+            "outlet": "birch-edge"
+          },
+          {
+            "prefix": "2001:db8::/32",
+            "outlet": "spruce"
+          },
+          {
+            "prefix": "2001:db8:0:1::/64",
+            "outlet": "spruce"
+          },
+          {
+            "prefix": "2001:db8:0:1::1/128",
+            "outlet": "cedar6"
+          },
+          {
+            "prefix": "2001:db8:abcd::/48",
+            "outlet": "larch"
+          }
+        ]
+      },
+      "receipt": {
+        "revision": 451,
+        "request": "witness-cover-000450",
+        "digest": "25b385c18b404b7946ea2c84d8976e6d00582b7c4a618ad5abbbd4103c793466",
+        "count": 14
+      },
+      "http_ms": 2.725
+    },
+    {
+      "kind": "cover-milestone",
+      "round": 675,
+      "request": "witness-cover-000675",
+      "payload": {
+        "base": 675,
+        "request": "witness-cover-000675",
+        "changes": [
+          {
+            "prefix": "0.0.0.0/0",
+            "outlet": "core4"
+          },
+          {
+            "prefix": "::/0",
+            "outlet": "core6"
+          },
+          {
+            "prefix": "10.0.0.0/8",
+            "outlet": "oak"
+          },
+          {
+            "prefix": "172.16.0.0/12",
+            "outlet": "oak"
+          },
+          {
+            "prefix": "198.51.100.0/24",
+            "outlet": "amber"
+          },
+          {
+            "prefix": "198.51.100.128/25",
+            "outlet": "flint"
+          },
+          {
+            "prefix": "198.51.100.192/26",
+            "outlet": "flint"
+          },
+          {
+            "prefix": "198.51.100.192/27",
+            "outlet": "cedar"
+          },
+          {
+            "prefix": "203.0.113.0/24",
+            "outlet": "birch"
+          },
+          {
+            "prefix": "203.0.113.0/25",
+            "outlet": "birch-edge"
+          },
+          {
+            "prefix": "2001:db8::/32",
+            "outlet": "spruce"
+          },
+          {
+            "prefix": "2001:db8:0:1::/64",
+            "outlet": "spruce"
+          },
+          {
+            "prefix": "2001:db8:0:1::1/128",
+            "outlet": "cedar6"
+          },
+          {
+            "prefix": "2001:db8:abcd::/48",
+            "outlet": "larch"
+          }
+        ]
+      },
+      "receipt": {
+        "revision": 676,
+        "request": "witness-cover-000675",
+        "digest": "7f98a7922063c27bf7b5b464236feb508e55a708979b9454203c868eb24672c9",
+        "count": 14
+      },
+      "http_ms": 1.551
+    },
+    {
+      "kind": "cover-milestone",
+      "round": 900,
+      "request": "witness-cover-000900",
+      "payload": {
+        "base": 900,
+        "request": "witness-cover-000900",
+        "changes": [
+          {
+            "prefix": "0.0.0.0/0",
+            "outlet": "core4"
+          },
+          {
+            "prefix": "::/0",
+            "outlet": "core6"
+          },
+          {
+            "prefix": "10.0.0.0/8",
+            "outlet": "oak"
+          },
+          {
+            "prefix": "172.16.0.0/12",
+            "outlet": "oak"
+          },
+          {
+            "prefix": "198.51.100.0/24",
+            "outlet": "amber"
+          },
+          {
+            "prefix": "198.51.100.128/25",
+            "outlet": "flint"
+          },
+          {
+            "prefix": "198.51.100.192/26",
+            "outlet": "flint"
+          },
+          {
+            "prefix": "198.51.100.192/27",
+            "outlet": "cedar"
+          },
+          {
+            "prefix": "203.0.113.0/24",
+            "outlet": "birch"
+          },
+          {
+            "prefix": "203.0.113.0/25",
+            "outlet": "birch-edge"
+          },
+          {
+            "prefix": "2001:db8::/32",
+            "outlet": "spruce"
+          },
+          {
+            "prefix": "2001:db8:0:1::/64",
+            "outlet": "spruce"
+          },
+          {
+            "prefix": "2001:db8:0:1::1/128",
+            "outlet": "cedar6"
+          },
+          {
+            "prefix": "2001:db8:abcd::/48",
+            "outlet": "larch"
+          }
+        ]
+      },
+      "receipt": {
+        "revision": 901,
+        "request": "witness-cover-000900",
+        "digest": "2b4718b78553a72eb80e4d5608b70aef10c98883764c94ad3fe2f279949e5bce",
+        "count": 14
+      },
+      "http_ms": 1.636
+    }
+  ],
+  "seed_retry_live": {
+    "status": 200,
+    "body": {
+      "count": 14,
+      "digest": "e5df1a9f8dbc3938ad14c24e56c043bd5008e37088dffd273c67eaa222dd1e53",
+      "repeated": true,
+      "request": "witness-seed",
+      "revision": 1
+    },
+    "http_ms": 0.542
+  },
+  "seed_collision_live": {
+    "status": 409,
+    "body": {
+      "code": "request-reused",
+      "message": "这个请求标识已确认了其他内容。",
+      "revision": 1
+    },
+    "http_ms": 0.44
+  },
+  "mid_retry_ok": true,
+  "final_route_map": {
+    "0.0.0.0/0": "core4",
+    "10.0.0.0/8": "oak",
+    "172.16.0.0/12": "oak",
+    "198.51.100.0/24": "amber",
+    "198.51.100.128/25": "flint",
+    "198.51.100.192/26": "flint",
+    "198.51.100.192/27": "cedar",
+    "203.0.113.0/24": "birch",
+    "203.0.113.0/25": "birch-edge",
+    "::/0": "core6",
+    "2001:db8::/32": "spruce",
+    "2001:db8:0:1::/64": "spruce",
+    "2001:db8:0:1::1/128": "cedar6",
+    "2001:db8:abcd::/48": "larch"
+  },
+  "final_table_sha256": "12d03ca98859f387fe157582ecd0803fc3bc852bbd33de3829289f7d5536b022",
+  "final_table_revision": 901,
+  "final_probes": [
+    {
+      "address": "8.8.8.8",
+      "revision": 901,
+      "hit": [
+        "0.0.0.0/0",
+        "core4"
+      ],
+      "raw_match": {
+        "outlet": "core4",
+        "prefix": "0.0.0.0/0",
+        "published": 901
+      }
+    },
+    {
+      "address": "10.1.2.3",
+      "revision": 901,
+      "hit": [
+        "10.0.0.0/8",
+        "oak"
+      ],
+      "raw_match": {
+        "outlet": "oak",
+        "prefix": "10.0.0.0/8",
+        "published": 901
+      }
+    },
+    {
+      "address": "172.31.255.255",
+      "revision": 901,
+      "hit": [
+        "172.16.0.0/12",
+        "oak"
+      ],
+      "raw_match": {
+        "outlet": "oak",
+        "prefix": "172.16.0.0/12",
+        "published": 901
+      }
+    },
+    {
+      "address": "198.51.100.1",
+      "revision": 901,
+      "hit": [
+        "198.51.100.0/24",
+        "amber"
+      ],
+      "raw_match": {
+        "outlet": "amber",
+        "prefix": "198.51.100.0/24",
+        "published": 901
+      }
+    },
+    {
+      "address": "198.51.100.129",
+      "revision": 901,
+      "hit": [
+        "198.51.100.128/25",
+        "flint"
+      ],
+      "raw_match": {
+        "outlet": "flint",
+        "prefix": "198.51.100.128/25",
+        "published": 901
+      }
+    },
+    {
+      "address": "198.51.100.200",
+      "revision": 901,
+      "hit": [
+        "198.51.100.192/27",
+        "cedar"
+      ],
+      "raw_match": {
+        "outlet": "cedar",
+        "prefix": "198.51.100.192/27",
+        "published": 901
+      }
+    },
+    {
+      "address": "198.51.100.240",
+      "revision": 901,
+      "hit": [
+        "198.51.100.192/26",
+        "flint"
+      ],
+      "raw_match": {
+        "outlet": "flint",
+        "prefix": "198.51.100.192/26",
+        "published": 901
+      }
+    },
+    {
+      "address": "203.0.113.5",
+      "revision": 901,
+      "hit": [
+        "203.0.113.0/25",
+        "birch-edge"
+      ],
+      "raw_match": {
+        "outlet": "birch-edge",
+        "prefix": "203.0.113.0/25",
+        "published": 901
+      }
+    },
+    {
+      "address": "203.0.113.200",
+      "revision": 901,
+      "hit": [
+        "203.0.113.0/24",
+        "birch"
+      ],
+      "raw_match": {
+        "outlet": "birch",
+        "prefix": "203.0.113.0/24",
+        "published": 901
+      }
+    },
+    {
+      "address": "2001:db8::1",
+      "revision": 901,
+      "hit": [
+        "2001:db8::/32",
+        "spruce"
+      ],
+      "raw_match": {
+        "outlet": "spruce",
+        "prefix": "2001:db8::/32",
+        "published": 901
+      }
+    },
+    {
+      "address": "2001:db8:0:1::2",
+      "revision": 901,
+      "hit": [
+        "2001:db8:0:1::/64",
+        "spruce"
+      ],
+      "raw_match": {
+        "outlet": "spruce",
+        "prefix": "2001:db8:0:1::/64",
+        "published": 901
+      }
+    },
+    {
+      "address": "2001:db8:0:1::1",
+      "revision": 901,
+      "hit": [
+        "2001:db8:0:1::1/128",
+        "cedar6"
+      ],
+      "raw_match": {
+        "outlet": "cedar6",
+        "prefix": "2001:db8:0:1::1/128",
+        "published": 901
+      }
+    },
+    {
+      "address": "2001:db8:abcd::1",
+      "revision": 901,
+      "hit": [
+        "2001:db8:abcd::/48",
+        "larch"
+      ],
+      "raw_match": {
+        "outlet": "larch",
+        "prefix": "2001:db8:abcd::/48",
+        "published": 901
+      }
+    },
+    {
+      "address": "2001:db9::1",
+      "revision": 901,
+      "hit": [
+        "::/0",
+        "core6"
+      ],
+      "raw_match": {
+        "outlet": "core6",
+        "prefix": "::/0",
+        "published": 901
+      }
+    }
+  ],
+  "final_state_restart_facts": null
+}

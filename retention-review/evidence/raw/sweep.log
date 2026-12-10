@@ -1,0 +1,47 @@
+=== sweep target 48 KiB ===
+  built P1: frames=69 wal=48566 bytes
+  P1 in-proc app_init median=7.466ms max=8.562ms
+  P1 subprocess ready median=49.119ms
+  P2 materialize mode=anchored index=10203B wal 48566->20B receipts_match=True recover_b median=0.322ms
+=== sweep target 1024 KiB ===
+  built P1: frames=1487 wal=1051686 bytes
+  P1 in-proc app_init median=162.086ms max=215.6ms
+  P1 subprocess ready median=193.955ms
+  P2 materialize mode=anchored index=224917B wal 1051686->20B receipts_match=True recover_b median=5.78ms
+=== sweep target 2048 KiB ===
+  built P1: frames=2974 wal=2104482 bytes
+  P1 in-proc app_init median=314.784ms max=339.659ms
+  P1 subprocess ready median=365.932ms
+  P2 materialize mode=anchored index=450941B wal 2104482->20B receipts_match=True recover_b median=11.333ms
+=== sweep target 3072 KiB ===
+  built P1: frames=4462 wal=3157986 bytes
+  P1 in-proc app_init median=481.75ms max=500.512ms
+  P1 subprocess ready median=523.5ms
+  P2 materialize mode=anchored index=677117B wal 3157986->20B receipts_match=True recover_b median=17.552ms
+=== sweep target 4096 KiB ===
+  built P1: frames=5949 wal=4210782 bytes
+  P1 in-proc app_init median=636.654ms max=684.112ms
+  P1 subprocess ready median=679.963ms
+  P2 materialize mode=anchored index=903141B wal 4210782->20B receipts_match=True recover_b median=23.28ms
+=== sweep target 8192 KiB ===
+  built P1: frames=11898 wal=8424572 bytes
+  P1 in-proc app_init median=1269.745ms max=1293.102ms
+  P1 subprocess ready median=1314.656ms
+  P2 materialize mode=anchored index=1809288B wal 8424572->20B receipts_match=True recover_b median=47.915ms
+=== sweep target 16384 KiB ===
+  built P1: frames=23763 wal=16860620 bytes
+  P1 in-proc app_init median=2556.279ms max=2653.549ms
+  P1 subprocess ready median=2572.392ms
+  P2 materialize mode=anchored index=3648396B wal 16860620->20B receipts_match=True recover_b median=97.283ms
+=== sweep target 30720 KiB ===
+  built P1: frames=44557 wal=31624360 bytes
+  P1 in-proc app_init median=4721.314ms max=4866.965ms
+  P1 subprocess ready median=4795.314ms
+  P2 materialize mode=anchored index=6850672B wal 31624360->20B receipts_match=True recover_b median=218.718ms
+Traceback (most recent call last):
+  File "/workspace/retention-review/lab/sweep_recovery.py", line 188, in <module>
+    main()
+  File "/workspace/retention-review/lab/sweep_recovery.py", line 184, in main
+    print(json.dumps({"curve": curve, "crossover": crossover}, ensure_ascii=False, indent=2))
+          ^^^^
+NameError: name 'json' is not defined

@@ -1,0 +1,896 @@
+{
+  "role": "short",
+  "volume": "/tmp/cedar-retention-lab/volumes/short",
+  "wal_bytes": 50321,
+  "wal_frames": 71,
+  "restarts": 9,
+  "receipt_ids_per_run": 27,
+  "receipt_id_sample": [
+    "short-seed",
+    "short-cover-000001",
+    "short-cover-000003",
+    "short-cover-000006",
+    "short-cover-000009",
+    "short-cover-000012",
+    "short-cover-000015",
+    "short-cover-000017",
+    "short-cover-000018",
+    "short-cover-000021",
+    "short-cover-000024",
+    "short-cover-000027",
+    "short-cover-000030",
+    "short-cover-000033",
+    "short-cover-000035",
+    "short-cover-000037",
+    "short-cover-000040",
+    "short-cover-000043",
+    "short-cover-000046",
+    "short-cover-000049",
+    "short-cover-000052",
+    "short-cover-000055",
+    "short-cover-000058",
+    "short-cover-000061",
+    "short-cover-000064",
+    "short-cover-000067",
+    "short-cover-000070"
+  ],
+  "all_runs_complete": true,
+  "spawn_to_ready_ms": {
+    "n": 9,
+    "min_ms": 49.546,
+    "median_ms": 54.139,
+    "p95_ms": 60.218,
+    "max_ms": 60.218,
+    "mean_ms": 53.877,
+    "stdev_ms": 3.179,
+    "raw_ms": [
+      56.233,
+      49.546,
+      52.709,
+      54.887,
+      50.84,
+      55.781,
+      54.139,
+      60.218,
+      50.543
+    ]
+  },
+  "app_volume_init_ms": {
+    "n": 9,
+    "min_ms": 8.263,
+    "median_ms": 8.774,
+    "p95_ms": 8.988,
+    "max_ms": 8.988,
+    "mean_ms": 8.691,
+    "stdev_ms": 0.252,
+    "raw_ms": [
+      8.973,
+      8.939,
+      8.774,
+      8.263,
+      8.799,
+      8.988,
+      8.505,
+      8.597,
+      8.378
+    ]
+  },
+  "target_500ms": {
+    "ready_median_within": true,
+    "ready_max_within": true,
+    "app_init_median_within": true,
+    "app_init_max_within": true
+  },
+  "runs": [
+    {
+      "iteration": 0,
+      "cold_evict": {
+        "attempted": 4,
+        "evicted": 4,
+        "supported": true,
+        "fadvise_errors": {}
+      },
+      "spawn_to_ready_ms": 56.233,
+      "state_call_ms": 1.872,
+      "app_init_elapsed_ms": 8.973,
+      "restart_facts": {
+        "discarded_bytes": 0,
+        "elapsed_ms": 8.973,
+        "orphan_runs": 0,
+        "replayed": 0,
+        "revision": 71
+      },
+      "wal_bytes": 50321,
+      "receipts_count": 71,
+      "revision": 71,
+      "through": 71,
+      "receipts_checked": 27,
+      "receipts_ok": 27,
+      "receipt_http_ms": {
+        "n": 27,
+        "min_ms": 0.257,
+        "median_ms": 0.349,
+        "p95_ms": 1.556,
+        "max_ms": 1.901,
+        "mean_ms": 0.517,
+        "stdev_ms": 0.388,
+        "raw_ms": [
+          1.901,
+          0.489,
+          0.459,
+          0.458,
+          0.478,
+          0.344,
+          0.379,
+          0.328,
+          0.306,
+          0.308,
+          0.266,
+          0.289,
+          0.288,
+          0.264,
+          0.272,
+          0.257,
+          0.3,
+          0.284,
+          1.556,
+          0.644,
+          0.537,
+          0.901,
+          0.81,
+          0.801,
+          0.349,
+          0.309,
+          0.374
+        ]
+      },
+      "receipt_failures": [],
+      "retry_checks": [
+        {
+          "request": "short-seed",
+          "ok": true,
+          "revision": 1,
+          "expected_revision": 1,
+          "http_ms": 0.791
+        },
+        {
+          "request": "short-cover-000070",
+          "ok": true,
+          "revision": 71,
+          "expected_revision": 71,
+          "http_ms": 0.491
+        }
+      ],
+      "collision": {
+        "status": 409,
+        "code": "request-reused",
+        "revision": 1,
+        "ok": true
+      },
+      "probes_checked": 14,
+      "probes_ok": 14,
+      "probe_failures": [],
+      "complete": true
+    },
+    {
+      "iteration": 1,
+      "cold_evict": {
+        "attempted": 4,
+        "evicted": 4,
+        "supported": true,
+        "fadvise_errors": {}
+      },
+      "spawn_to_ready_ms": 49.546,
+      "state_call_ms": 0.658,
+      "app_init_elapsed_ms": 8.939,
+      "restart_facts": {
+        "discarded_bytes": 0,
+        "elapsed_ms": 8.939,
+        "orphan_runs": 0,
+        "replayed": 0,
+        "revision": 71
+      },
+      "wal_bytes": 50321,
+      "receipts_count": 71,
+      "revision": 71,
+      "through": 71,
+      "receipts_checked": 27,
+      "receipts_ok": 27,
+      "receipt_http_ms": {
+        "n": 27,
+        "min_ms": 0.275,
+        "median_ms": 0.351,
+        "p95_ms": 0.488,
+        "max_ms": 1.37,
+        "mean_ms": 0.386,
+        "stdev_ms": 0.201,
+        "raw_ms": [
+          0.413,
+          0.352,
+          0.351,
+          0.369,
+          0.315,
+          0.306,
+          0.379,
+          0.319,
+          0.281,
+          0.318,
+          0.286,
+          0.275,
+          0.321,
+          1.37,
+          0.382,
+          0.43,
+          0.398,
+          0.488,
+          0.372,
+          0.372,
+          0.275,
+          0.286,
+          0.325,
+          0.46,
+          0.366,
+          0.317,
+          0.282
+        ]
+      },
+      "receipt_failures": [],
+      "retry_checks": [
+        {
+          "request": "short-seed",
+          "ok": true,
+          "revision": 1,
+          "expected_revision": 1,
+          "http_ms": 0.607
+        },
+        {
+          "request": "short-cover-000070",
+          "ok": true,
+          "revision": 71,
+          "expected_revision": 71,
+          "http_ms": 0.46
+        }
+      ],
+      "collision": {
+        "status": 409,
+        "code": "request-reused",
+        "revision": 1,
+        "ok": true
+      },
+      "probes_checked": 14,
+      "probes_ok": 14,
+      "probe_failures": [],
+      "complete": true
+    },
+    {
+      "iteration": 2,
+      "cold_evict": {
+        "attempted": 4,
+        "evicted": 4,
+        "supported": true,
+        "fadvise_errors": {}
+      },
+      "spawn_to_ready_ms": 52.709,
+      "state_call_ms": 0.669,
+      "app_init_elapsed_ms": 8.774,
+      "restart_facts": {
+        "discarded_bytes": 0,
+        "elapsed_ms": 8.774,
+        "orphan_runs": 0,
+        "replayed": 0,
+        "revision": 71
+      },
+      "wal_bytes": 50321,
+      "receipts_count": 71,
+      "revision": 71,
+      "through": 71,
+      "receipts_checked": 27,
+      "receipts_ok": 27,
+      "receipt_http_ms": {
+        "n": 27,
+        "min_ms": 0.282,
+        "median_ms": 0.389,
+        "p95_ms": 1.919,
+        "max_ms": 2.071,
+        "mean_ms": 0.577,
+        "stdev_ms": 0.475,
+        "raw_ms": [
+          0.481,
+          0.409,
+          0.518,
+          0.402,
+          0.344,
+          0.354,
+          0.413,
+          0.303,
+          0.282,
+          0.419,
+          0.359,
+          0.316,
+          0.377,
+          0.462,
+          0.365,
+          0.402,
+          0.298,
+          1.514,
+          1.919,
+          2.071,
+          0.832,
+          0.978,
+          0.389,
+          0.359,
+          0.378,
+          0.311,
+          0.334
+        ]
+      },
+      "receipt_failures": [],
+      "retry_checks": [
+        {
+          "request": "short-seed",
+          "ok": true,
+          "revision": 1,
+          "expected_revision": 1,
+          "http_ms": 0.68
+        },
+        {
+          "request": "short-cover-000070",
+          "ok": true,
+          "revision": 71,
+          "expected_revision": 71,
+          "http_ms": 0.565
+        }
+      ],
+      "collision": {
+        "status": 409,
+        "code": "request-reused",
+        "revision": 1,
+        "ok": true
+      },
+      "probes_checked": 14,
+      "probes_ok": 14,
+      "probe_failures": [],
+      "complete": true
+    },
+    {
+      "iteration": 3,
+      "cold_evict": {
+        "attempted": 4,
+        "evicted": 4,
+        "supported": true,
+        "fadvise_errors": {}
+      },
+      "spawn_to_ready_ms": 54.887,
+      "state_call_ms": 0.903,
+      "app_init_elapsed_ms": 8.263,
+      "restart_facts": {
+        "discarded_bytes": 0,
+        "elapsed_ms": 8.263,
+        "orphan_runs": 0,
+        "replayed": 0,
+        "revision": 71
+      },
+      "wal_bytes": 50321,
+      "receipts_count": 71,
+      "revision": 71,
+      "through": 71,
+      "receipts_checked": 27,
+      "receipts_ok": 27,
+      "receipt_http_ms": {
+        "n": 27,
+        "min_ms": 0.345,
+        "median_ms": 0.575,
+        "p95_ms": 1.588,
+        "max_ms": 1.631,
+        "mean_ms": 0.799,
+        "stdev_ms": 0.44,
+        "raw_ms": [
+          0.523,
+          0.36,
+          1.389,
+          1.385,
+          0.83,
+          0.884,
+          1.488,
+          0.53,
+          0.452,
+          0.701,
+          0.364,
+          0.5,
+          0.575,
+          0.443,
+          0.375,
+          0.349,
+          0.552,
+          1.467,
+          1.366,
+          1.631,
+          0.47,
+          0.345,
+          0.604,
+          0.52,
+          0.683,
+          1.588,
+          1.187
+        ]
+      },
+      "receipt_failures": [],
+      "retry_checks": [
+        {
+          "request": "short-seed",
+          "ok": true,
+          "revision": 1,
+          "expected_revision": 1,
+          "http_ms": 0.666
+        },
+        {
+          "request": "short-cover-000070",
+          "ok": true,
+          "revision": 71,
+          "expected_revision": 71,
+          "http_ms": 0.597
+        }
+      ],
+      "collision": {
+        "status": 409,
+        "code": "request-reused",
+        "revision": 1,
+        "ok": true
+      },
+      "probes_checked": 14,
+      "probes_ok": 14,
+      "probe_failures": [],
+      "complete": true
+    },
+    {
+      "iteration": 4,
+      "cold_evict": {
+        "attempted": 4,
+        "evicted": 4,
+        "supported": true,
+        "fadvise_errors": {}
+      },
+      "spawn_to_ready_ms": 50.84,
+      "state_call_ms": 0.836,
+      "app_init_elapsed_ms": 8.799,
+      "restart_facts": {
+        "discarded_bytes": 0,
+        "elapsed_ms": 8.799,
+        "orphan_runs": 0,
+        "replayed": 0,
+        "revision": 71
+      },
+      "wal_bytes": 50321,
+      "receipts_count": 71,
+      "revision": 71,
+      "through": 71,
+      "receipts_checked": 27,
+      "receipts_ok": 27,
+      "receipt_http_ms": {
+        "n": 27,
+        "min_ms": 0.284,
+        "median_ms": 0.362,
+        "p95_ms": 0.499,
+        "max_ms": 0.515,
+        "mean_ms": 0.382,
+        "stdev_ms": 0.063,
+        "raw_ms": [
+          0.515,
+          0.39,
+          0.357,
+          0.425,
+          0.499,
+          0.437,
+          0.483,
+          0.354,
+          0.494,
+          0.358,
+          0.433,
+          0.337,
+          0.318,
+          0.284,
+          0.312,
+          0.323,
+          0.362,
+          0.321,
+          0.333,
+          0.372,
+          0.45,
+          0.352,
+          0.381,
+          0.35,
+          0.316,
+          0.395,
+          0.365
+        ]
+      },
+      "receipt_failures": [],
+      "retry_checks": [
+        {
+          "request": "short-seed",
+          "ok": true,
+          "revision": 1,
+          "expected_revision": 1,
+          "http_ms": 0.555
+        },
+        {
+          "request": "short-cover-000070",
+          "ok": true,
+          "revision": 71,
+          "expected_revision": 71,
+          "http_ms": 0.502
+        }
+      ],
+      "collision": {
+        "status": 409,
+        "code": "request-reused",
+        "revision": 1,
+        "ok": true
+      },
+      "probes_checked": 14,
+      "probes_ok": 14,
+      "probe_failures": [],
+      "complete": true
+    },
+    {
+      "iteration": 5,
+      "cold_evict": {
+        "attempted": 4,
+        "evicted": 4,
+        "supported": true,
+        "fadvise_errors": {}
+      },
+      "spawn_to_ready_ms": 55.781,
+      "state_call_ms": 0.842,
+      "app_init_elapsed_ms": 8.988,
+      "restart_facts": {
+        "discarded_bytes": 0,
+        "elapsed_ms": 8.988,
+        "orphan_runs": 0,
+        "replayed": 0,
+        "revision": 71
+      },
+      "wal_bytes": 50321,
+      "receipts_count": 71,
+      "revision": 71,
+      "through": 71,
+      "receipts_checked": 27,
+      "receipts_ok": 27,
+      "receipt_http_ms": {
+        "n": 27,
+        "min_ms": 0.267,
+        "median_ms": 0.333,
+        "p95_ms": 1.228,
+        "max_ms": 1.35,
+        "mean_ms": 0.42,
+        "stdev_ms": 0.257,
+        "raw_ms": [
+          1.228,
+          0.519,
+          0.39,
+          0.302,
+          0.356,
+          0.341,
+          0.333,
+          0.301,
+          0.273,
+          0.318,
+          1.35,
+          0.419,
+          0.41,
+          0.591,
+          0.329,
+          0.366,
+          0.31,
+          0.315,
+          0.308,
+          0.384,
+          0.395,
+          0.384,
+          0.325,
+          0.293,
+          0.278,
+          0.268,
+          0.267
+        ]
+      },
+      "receipt_failures": [],
+      "retry_checks": [
+        {
+          "request": "short-seed",
+          "ok": true,
+          "revision": 1,
+          "expected_revision": 1,
+          "http_ms": 0.521
+        },
+        {
+          "request": "short-cover-000070",
+          "ok": true,
+          "revision": 71,
+          "expected_revision": 71,
+          "http_ms": 0.457
+        }
+      ],
+      "collision": {
+        "status": 409,
+        "code": "request-reused",
+        "revision": 1,
+        "ok": true
+      },
+      "probes_checked": 14,
+      "probes_ok": 14,
+      "probe_failures": [],
+      "complete": true
+    },
+    {
+      "iteration": 6,
+      "cold_evict": {
+        "attempted": 4,
+        "evicted": 4,
+        "supported": true,
+        "fadvise_errors": {}
+      },
+      "spawn_to_ready_ms": 54.139,
+      "state_call_ms": 0.863,
+      "app_init_elapsed_ms": 8.505,
+      "restart_facts": {
+        "discarded_bytes": 0,
+        "elapsed_ms": 8.505,
+        "orphan_runs": 0,
+        "replayed": 0,
+        "revision": 71
+      },
+      "wal_bytes": 50321,
+      "receipts_count": 71,
+      "revision": 71,
+      "through": 71,
+      "receipts_checked": 27,
+      "receipts_ok": 27,
+      "receipt_http_ms": {
+        "n": 27,
+        "min_ms": 0.285,
+        "median_ms": 0.415,
+        "p95_ms": 0.681,
+        "max_ms": 0.783,
+        "mean_ms": 0.428,
+        "stdev_ms": 0.116,
+        "raw_ms": [
+          0.644,
+          0.458,
+          0.353,
+          0.405,
+          0.327,
+          0.489,
+          0.681,
+          0.783,
+          0.512,
+          0.458,
+          0.353,
+          0.415,
+          0.352,
+          0.426,
+          0.42,
+          0.32,
+          0.383,
+          0.358,
+          0.36,
+          0.469,
+          0.468,
+          0.459,
+          0.446,
+          0.323,
+          0.3,
+          0.285,
+          0.314
+        ]
+      },
+      "receipt_failures": [],
+      "retry_checks": [
+        {
+          "request": "short-seed",
+          "ok": true,
+          "revision": 1,
+          "expected_revision": 1,
+          "http_ms": 0.58
+        },
+        {
+          "request": "short-cover-000070",
+          "ok": true,
+          "revision": 71,
+          "expected_revision": 71,
+          "http_ms": 0.505
+        }
+      ],
+      "collision": {
+        "status": 409,
+        "code": "request-reused",
+        "revision": 1,
+        "ok": true
+      },
+      "probes_checked": 14,
+      "probes_ok": 14,
+      "probe_failures": [],
+      "complete": true
+    },
+    {
+      "iteration": 7,
+      "cold_evict": {
+        "attempted": 4,
+        "evicted": 4,
+        "supported": true,
+        "fadvise_errors": {}
+      },
+      "spawn_to_ready_ms": 60.218,
+      "state_call_ms": 0.679,
+      "app_init_elapsed_ms": 8.597,
+      "restart_facts": {
+        "discarded_bytes": 0,
+        "elapsed_ms": 8.597,
+        "orphan_runs": 0,
+        "replayed": 0,
+        "revision": 71
+      },
+      "wal_bytes": 50321,
+      "receipts_count": 71,
+      "revision": 71,
+      "through": 71,
+      "receipts_checked": 27,
+      "receipts_ok": 27,
+      "receipt_http_ms": {
+        "n": 27,
+        "min_ms": 0.268,
+        "median_ms": 0.421,
+        "p95_ms": 0.585,
+        "max_ms": 0.84,
+        "mean_ms": 0.44,
+        "stdev_ms": 0.108,
+        "raw_ms": [
+          0.585,
+          0.382,
+          0.454,
+          0.42,
+          0.421,
+          0.439,
+          0.487,
+          0.84,
+          0.426,
+          0.421,
+          0.457,
+          0.385,
+          0.32,
+          0.268,
+          0.341,
+          0.397,
+          0.396,
+          0.42,
+          0.36,
+          0.407,
+          0.355,
+          0.312,
+          0.526,
+          0.495,
+          0.568,
+          0.5,
+          0.49
+        ]
+      },
+      "receipt_failures": [],
+      "retry_checks": [
+        {
+          "request": "short-seed",
+          "ok": true,
+          "revision": 1,
+          "expected_revision": 1,
+          "http_ms": 0.572
+        },
+        {
+          "request": "short-cover-000070",
+          "ok": true,
+          "revision": 71,
+          "expected_revision": 71,
+          "http_ms": 0.484
+        }
+      ],
+      "collision": {
+        "status": 409,
+        "code": "request-reused",
+        "revision": 1,
+        "ok": true
+      },
+      "probes_checked": 14,
+      "probes_ok": 14,
+      "probe_failures": [],
+      "complete": true
+    },
+    {
+      "iteration": 8,
+      "cold_evict": {
+        "attempted": 4,
+        "evicted": 4,
+        "supported": true,
+        "fadvise_errors": {}
+      },
+      "spawn_to_ready_ms": 50.543,
+      "state_call_ms": 0.691,
+      "app_init_elapsed_ms": 8.378,
+      "restart_facts": {
+        "discarded_bytes": 0,
+        "elapsed_ms": 8.378,
+        "orphan_runs": 0,
+        "replayed": 0,
+        "revision": 71
+      },
+      "wal_bytes": 50321,
+      "receipts_count": 71,
+      "revision": 71,
+      "through": 71,
+      "receipts_checked": 27,
+      "receipts_ok": 27,
+      "receipt_http_ms": {
+        "n": 27,
+        "min_ms": 0.257,
+        "median_ms": 0.315,
+        "p95_ms": 0.485,
+        "max_ms": 0.573,
+        "mean_ms": 0.333,
+        "stdev_ms": 0.075,
+        "raw_ms": [
+          0.348,
+          0.358,
+          0.311,
+          0.573,
+          0.485,
+          0.427,
+          0.424,
+          0.338,
+          0.367,
+          0.315,
+          0.299,
+          0.333,
+          0.317,
+          0.274,
+          0.279,
+          0.268,
+          0.316,
+          0.274,
+          0.275,
+          0.272,
+          0.27,
+          0.267,
+          0.264,
+          0.357,
+          0.299,
+          0.257,
+          0.42
+        ]
+      },
+      "receipt_failures": [],
+      "retry_checks": [
+        {
+          "request": "short-seed",
+          "ok": true,
+          "revision": 1,
+          "expected_revision": 1,
+          "http_ms": 0.572
+        },
+        {
+          "request": "short-cover-000070",
+          "ok": true,
+          "revision": 71,
+          "expected_revision": 71,
+          "http_ms": 0.484
+        }
+      ],
+      "collision": {
+        "status": 409,
+        "code": "request-reused",
+        "revision": 1,
+        "ok": true
+      },
+      "probes_checked": 14,
+      "probes_ok": 14,
+      "probe_failures": [],
+      "complete": true
+    }
+  ]
+}

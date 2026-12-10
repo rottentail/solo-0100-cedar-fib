@@ -1,0 +1,34 @@
+{
+  "claim": "Receipt.digest == sha256(canonical frame body) for every frame",
+  "results": [
+    {
+      "volume": "/tmp/cedar-retention-lab/volumes/short",
+      "frames_checked": 71,
+      "mismatches": 0,
+      "all_equal": true,
+      "examples": []
+    },
+    {
+      "volume": "/tmp/cedar-retention-lab/volumes/long",
+      "frames_checked": 3601,
+      "mismatches": 0,
+      "all_equal": true,
+      "examples": []
+    },
+    {
+      "volume": "/tmp/cedar-retention-lab/scenario",
+      "frames_checked": 63,
+      "mismatches": 0,
+      "all_equal": true,
+      "examples": []
+    },
+    {
+      "volume": "/tmp/cedar-retention-lab/witness-lab/witness",
+      "frames_checked": 7372,
+      "mismatches": 0,
+      "all_equal": true,
+      "examples": []
+    }
+  ],
+  "all_volumes_equal": true
+}

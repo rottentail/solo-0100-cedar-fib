@@ -1,0 +1,29 @@
+[witness] phase1 counters={'publish_201': 804, 'publish_200_retry': 80, 'collision_409': 47, 'publish_error': 0, 'probe_200': 1140, 'probe_error': 0, 'pin_probe_200': 3432, 'pin_probe_error': 0, 'pin_violation': 0} pin_violations=0 live_violations=0 receipts=804/804
+[witness] restart receipts=804/804 old tickets={'a': {'status': 404, 'code': 'ticket'}, 'b': {'status': 404, 'code': 'ticket'}, 'c': {'status': 404, 'code': 'ticket'}}
+[witness] phase2 attempts=290 durable=290 not_committed=0 restart={'discarded_bytes': 0, 'elapsed_ms': 138.841, 'orphan_runs': 0, 'replayed': 1094, 'revision': 1155}
+{
+  "pass": true,
+  "checks": {
+    "phase1_all_receipts_audited_live": true,
+    "phase1_pin_views_frozen": true,
+    "phase1_live_hits_stable": true,
+    "phase1_collisions_rejected": true,
+    "phase1_retries_confirmed": true,
+    "restart_all_confirmations_reachable": true,
+    "old_tickets_invalid_after_restart": true,
+    "new_pins_work_after_restart": true,
+    "crash_reconciled_and_resumed": true,
+    "p2_model_matches_all_confirmations": true
+  },
+  "counters": {
+    "publish_201": 1094,
+    "publish_200_retry": 109,
+    "collision_409": 64,
+    "publish_error": 0,
+    "probe_200": 1571,
+    "probe_error": 8,
+    "pin_probe_200": 4272,
+    "pin_probe_error": 895,
+    "pin_violation": 0
+  }
+}

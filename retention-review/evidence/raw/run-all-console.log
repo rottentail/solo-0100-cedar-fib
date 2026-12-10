@@ -1,0 +1,12 @@
+=== phase build-pair: builder.py -> /workspace/retention-review/evidence/raw/run-build-pair.log ===
+--- phase build-pair rc=0 in 8.6s
+=== phase startup: measure_startup.py -> /workspace/retention-review/evidence/raw/run-startup.log ===
+--- phase startup rc=0 in 11.8s
+=== phase sweep: sweep_recovery.py -> /workspace/retention-review/evidence/raw/run-sweep.log ===
+--- phase sweep rc=0 in 124.7s
+=== phase fault-matrix: fault_matrix.py -> /workspace/retention-review/evidence/raw/run-fault-matrix.log ===
+--- phase fault-matrix rc=0 in 5.3s
+=== phase witness: witness.py -> /workspace/retention-review/evidence/raw/run-witness.log ===
+--- phase witness rc=0 in 35.6s
+report written: /workspace/retention-review/RETENTION_EVIDENCE.md
+FAILED PHASES: none

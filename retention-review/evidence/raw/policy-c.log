@@ -1,0 +1,96 @@
+{
+  "policy": "C-window-only-no-receipt-index",
+  "results": [
+    {
+      "keep_last_frames": 10,
+      "scan": {
+        "total_frames": 63,
+        "keep_last": 10,
+        "kept_frames": 10,
+        "kept_revision_range": [
+          54,
+          63
+        ]
+      },
+      "special_reachability": {
+        "early": {
+          "request": "fm-early-0001",
+          "expected_revision": 1,
+          "reachable_in_window": false,
+          "window_revision": null
+        },
+        "boundary31": {
+          "request": "fm-cover-0030",
+          "expected_revision": 31,
+          "reachable_in_window": false,
+          "window_revision": null
+        },
+        "covered61": {
+          "request": "fm-cover-0060",
+          "expected_revision": 61,
+          "reachable_in_window": true,
+          "window_revision": 61
+        },
+        "fm-suffix-a": {
+          "request": "fm-suffix-a",
+          "expected_revision": 62,
+          "reachable_in_window": true,
+          "window_revision": 62
+        },
+        "fm-suffix-b": {
+          "request": "fm-suffix-b",
+          "expected_revision": 63,
+          "reachable_in_window": true,
+          "window_revision": 63
+        }
+      },
+      "cross_boundary_collision_protection": false
+    },
+    {
+      "keep_last_frames": 30,
+      "scan": {
+        "total_frames": 63,
+        "keep_last": 30,
+        "kept_frames": 30,
+        "kept_revision_range": [
+          34,
+          63
+        ]
+      },
+      "special_reachability": {
+        "early": {
+          "request": "fm-early-0001",
+          "expected_revision": 1,
+          "reachable_in_window": false,
+          "window_revision": null
+        },
+        "boundary31": {
+          "request": "fm-cover-0030",
+          "expected_revision": 31,
+          "reachable_in_window": false,
+          "window_revision": null
+        },
+        "covered61": {
+          "request": "fm-cover-0060",
+          "expected_revision": 61,
+          "reachable_in_window": true,
+          "window_revision": 61
+        },
+        "fm-suffix-a": {
+          "request": "fm-suffix-a",
+          "expected_revision": 62,
+          "reachable_in_window": true,
+          "window_revision": 62
+        },
+        "fm-suffix-b": {
+          "request": "fm-suffix-b",
+          "expected_revision": 63,
+          "reachable_in_window": true,
+          "window_revision": 63
+        }
+      },
+      "cross_boundary_collision_protection": false
+    }
+  ],
+  "conclusion": "窗口外的历史回执不可达，且跨回收边界的同标识异内容冲突失去回执层拦截。"
+}

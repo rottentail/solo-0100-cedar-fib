@@ -1,0 +1,28 @@
+[PASS] F01 P1 冷重启后全部历史回执可达（含已刷边界与后缀）
+[PASS] F02 P2 锚定回收+回执索引：历史/边界/后缀回执与 P1 完全一致
+[PASS] F03 现状应用直接打开 P2 锚定 WAL 会拒启（政策 B 需应用改造，本任务不改应用）
+[PASS] F04 完整损坏帧·早期第1帧（rev1，已被段覆盖）：P1 严格拒启，不按半帧清理
+[PASS] F05 完整损坏帧·刷段边界帧（rev31）：P1 严格拒启，不按半帧清理
+[PASS] F06 完整损坏帧·刷段后后缀帧（rev62）：P1 严格拒启，不按半帧清理
+[PASS] F07 P2 回执索引完整坏帧：严格拒绝恢复（与 WAL 同等级校验）
+[PASS] F08 P2 锚定 WAL 后缀完整坏帧：严格拒恢复
+[PASS] F09 末尾不足一帧（6 字节坏头）：清理后完整回执与转发保留，可继续发布
+[F10] attempt 1: delay=0.0s state=before-segment-or-clean restart_ok=True orphans=0
+[F10] attempt 2: delay=0.002s state=before-segment-or-clean restart_ok=True orphans=0
+[F10] attempt 3: delay=0.005s state=before-segment-or-clean restart_ok=True orphans=0
+[F10] attempt 4: delay=0.01s state=segment-renamed-manifest-old restart_ok=True orphans=1
+[F10] attempt 5: delay=0.02s state=checkpoint-installed restart_ok=True orphans=0
+[F10] attempt 6: delay=0.03s state=checkpoint-installed restart_ok=True orphans=0
+[F10] attempt 7: delay=0.05s state=checkpoint-installed restart_ok=True orphans=0
+[F10] attempt 8: delay=0.08s state=checkpoint-installed restart_ok=True orphans=0
+[PASS] F10 刷段作业中 SIGKILL 竞态 8 次：任一崩溃点后重启均恢复代次/回执/命中并可发布
+[PASS] F11a 确定性崩溃点·段临时文件残留：不参与引用，重启正常接单（临时文件不自动回收，运维需知晓）
+[PASS] F11b 确定性崩溃点·段已改名但清单未安装：重启按 WAL 重建活动层并清理未引用段
+[PASS] F11c 确定性崩溃点·压实清单已安装、旧段未收集：下次启动收集 2 个旧段，票/回执/命中不变
+[PASS] F12a P2 崩溃点·回执索引已持久化而 WAL 尚未回收：旧全量链+索引合并恢复，结论不丢
+[PASS] F12b P2 旋转若留下半截后缀：参考模型只认完整帧并报告 10 字节尾；正式协议须用原子改名避免此态
+{
+  "total": 15,
+  "passed": 15,
+  "failed": []
+}
