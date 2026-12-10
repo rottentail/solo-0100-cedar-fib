@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>杉径 · 转发表</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2318382f'/%3E%3Cpath d='M16 6l7 9h-4l5 7h-6v4h-4v-4H8l5-7h-4z' fill='%23d0e2d4'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="/cedar-ui/desk.css">
   <link rel="stylesheet" href="/cedar-ui/forms.css">
   <script type="module" src="/cedar-ui/main.js"></script>
@@ -11,7 +12,7 @@
 <body>
   <header class="mast">
     <div><span class="brand">杉径</span><span class="product">转发表</span></div>
-    <nav aria-label="工作区"><a href="#probe-zone">探查</a><a href="#publish-zone">发布</a><a href="#layer-zone">存储卷</a></nav>
+    <nav aria-label="工作区"><a href="/cedar-ui/candidate.html">候选发布台</a><a href="#probe-zone">探查</a><a href="#publish-zone">发布</a><a href="#layer-zone">存储卷</a></nav>
   </header>
   <main>
     <section class="headline">
@@ -37,7 +38,7 @@
           <p class="hint">每行填写前缀和出口，撤告时填「撤告」。</p>
           <label for="request">请求标识</label><input id="request" required pattern="[A-Za-z0-9_-]{1,64}">
           <label for="base">基准代次</label><input id="base" type="number" min="0" required>
-          <div class="controls"><button type="submit">确认发布</button><button type="button" class="quiet" id="seed">载入样例</button><button type="button" class="quiet" id="receipt">查回执</button></div>
+          <div class="controls"><button type="submit">确认发布</button><button type="button" class="quiet" id="seed">载入样例</button><button type="button" class="quiet" id="receipt">查回执</button><a class="quiet button-link" href="/cedar-ui/candidate.html">共同修订候选发布 →</a></div>
         </form>
         <p id="published" role="status" class="result"></p>
       </section>

@@ -74,6 +74,13 @@ class Volume:
                 raise Fault(404, "receipt", "找不到已确认的发布。")
             return self.receipts[token].wire()
 
+    def current_revision(self):
+        with self.mutex:
+            return self.revision
+
+    def current_view(self):
+        return self.view()
+
     def view(self, ticket=None):
         with self.mutex:
             if ticket is not None:

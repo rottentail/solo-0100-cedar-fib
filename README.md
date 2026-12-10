@@ -33,11 +33,31 @@ python3 -m cedarfib --volume .cedar-volume --port 8741
 | `POST verify-table` | 原样提交交付表，返回字节语义和摘要核验结果 |
 | `POST maintain` / `GET job` | `action` 为 `checkpoint` 或 `compact`，返回 `job` 并按该标识查询结果 |
 
+## 候选发布协作台（共同修订）
+
+在控制台导航打开「候选发布台」（`http://127.0.0.1:8741/cedar-ui/candidate.html`），或从发布区的「共同修订候选发布」进入。候选是钉在某一卷代次上的协作修订：
+
+- 新建候选时锚定卷现行代次；把链接带上 `?id=<候选标识>&role=ops|engineer` 发给两位值班同事，即可用两页浏览器从同一候选版本分别保存自己的部分（运营改 IPv4、变更工程师改 IPv6）。
+- 每次「保存我的部分」生成候选修订号与保存回执；服务端按规范前缀合并各部分，不同前缀的保存全部保留，相同前缀、相同出口的重复提交合为一处。
+- 同一前缀出现撤告与不同出口时，合并结果标记冲突并列出各方主张；签发者在「签发者取舍与确认」中逐项明确选择（或指定其他出口）后才能签发。
+- 签发记录不可变地钉住所选候选版本与取舍；之后其他页面再保存的新修订只成为下一版，发布时只提交刚签发的那一版。签发与发布均带幂等标识，签发页误重送、服务重启后重试都返回同一条唯一发布回执。
+- 卷被外部推进时，候选原样保留，页面给出复核差异与「复核并重新锚定」；重新锚定生成新候选版本，重新签发后才可发布。
+- 候选事件日志、签发记录保存在卷目录的 `candidates/` 下，重启后自动重放核对；「下载候选 JSON / 导入候选 JSON」支持值班之间只传 JSON 交接。
+
+候选接口均在 `/cedar/v1/` 下：`candidates`（GET 列表）、`candidate`（GET `id`）、`candidate-create`、`candidate-save`、`candidate-resolve`、`candidate-sign`、`candidate-publish`、`candidate-rebase`、`candidate-export`、`candidate-import`、`signing`（GET `id`）。
+
+候选协作的两页验收、外部推进、重启/刷段/误重送与 10 会话 200 条变更时延演练：
+
+```bash
+python3 examples/candidate_walkthrough.py all
+```
+
 ## 构建与演练
 
 ```bash
 python3 -m compileall -q cedarfib
 python3 examples/walkthrough.py all
+python3 examples/candidate_walkthrough.py all
 ```
 
 演练自动为每条工作流使用临时卷，包含进程强杀、截断尾部和再次重启。项目的独立测试套件延后建立。发布规则和本地卷的边界见 `PROJECT_SPEC.md`。

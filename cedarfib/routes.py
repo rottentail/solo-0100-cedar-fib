@@ -1,4 +1,5 @@
 from . import comparison, exchange, forward
+from .candidates import CandidateBoard
 from .errors import Fault
 from .prefix import address
 from .release import parse_release, valid_token
@@ -7,10 +8,20 @@ from .release import parse_release, valid_token
 class Routes:
     def __init__(self, volume, jobs):
         self.volume, self.jobs = volume, jobs
+        self.board = CandidateBoard(volume)
         self.readers = {"state": self.state, "receipt": self.receipt,
-                        "probe": self.probe, "table": self.table, "job": self.job}
+                        "probe": self.probe, "table": self.table, "job": self.job,
+                        "candidates": self.candidates, "candidate": self.candidate,
+                        "signing": self.signing, "candidate-export": self.candidate_export}
         self.writers = {"publish": self.publish, "pin": self.pin, "unpin": self.unpin,
-                        "compare": self.compare, "verify-table": self.verify, "maintain": self.maintain}
+                        "compare": self.compare, "verify-table": self.verify, "maintain": self.maintain,
+                        "candidate-create": self.candidate_create,
+                        "candidate-save": self.candidate_save,
+                        "candidate-resolve": self.candidate_resolve,
+                        "candidate-sign": self.candidate_sign,
+                        "candidate-publish": self.candidate_publish,
+                        "candidate-rebase": self.candidate_rebase,
+                        "candidate-import": self.candidate_import}
 
     def handle_operation(self, method, operation, data):
         fn = (self.readers if method == "GET" else self.writers).get(operation)
@@ -67,6 +78,43 @@ class Routes:
     def job(self, data):
         self.fields(data, "job")
         return 200, self.jobs.get(data["job"])
+
+    # ------------------------------------------------- 候选发布协作工作台
+    def candidates(self, data):
+        return self.board.list(data)
+
+    def candidate(self, data):
+        self.fields(data, "id")
+        return self.board.get(data)
+
+    def signing(self, data):
+        self.fields(data, "id")
+        return self.board.signing_get(data)
+
+    def candidate_export(self, data):
+        self.fields(data, "id")
+        return self.board.export(data)
+
+    def candidate_create(self, data):
+        return self.board.create(data)
+
+    def candidate_save(self, data):
+        return self.board.save(data)
+
+    def candidate_resolve(self, data):
+        return self.board.resolve(data)
+
+    def candidate_sign(self, data):
+        return self.board.sign(data)
+
+    def candidate_publish(self, data):
+        return self.board.publish(data)
+
+    def candidate_rebase(self, data):
+        return self.board.rebase(data)
+
+    def candidate_import(self, data):
+        return self.board.import_bundle(data)
 
     @staticmethod
     def fields(data, *required, optional=()):

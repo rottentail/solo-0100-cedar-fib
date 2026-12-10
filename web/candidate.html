@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>杉径 · 候选发布协作台</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2318382f'/%3E%3Cpath d='M16 6l7 9h-4l5 7h-6v4h-4v-4H8l5-7h-4z' fill='%23d0e2d4'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/cedar-ui/desk.css">
+  <link rel="stylesheet" href="/cedar-ui/forms.css">
+  <link rel="stylesheet" href="/cedar-ui/candidate.css">
+  <script type="module" src="/cedar-ui/candidate.js"></script>
+</head>
+<body>
+  <header class="mast">
+    <div><span class="brand">杉径</span><span class="product">候选发布协作台</span></div>
+    <nav aria-label="工作区">
+      <a href="/cedar-ui/candidate.html">候选台</a>
+      <a href="/">转发表控制台</a>
+      <a href="#merge-zone">合并结果</a>
+      <a href="#sign-zone">签发发布</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="headline">
+      <div>
+        <h1>共同修订一版候选发布</h1>
+        <p>运营与变更工程师各自保存自己的前缀部分；服务端按规范前缀合并，同前缀分歧留给签发者明确取舍。签发只钉住确认的那一版。</p>
+      </div>
+      <dl class="meters">
+        <div><dt>卷现行代次</dt><dd id="vol-revision" data-testid="vol-revision">—</dd></div>
+        <div><dt>当前候选版本</dt><dd id="cand-revision" data-testid="cand-revision">—</dd></div>
+        <div><dt>待签发</dt><dd id="pending-state" data-testid="pending-state">—</dd></div>
+      </dl>
+    </section>
+
+    <section class="surface board-bar" aria-labelledby="board-title">
+      <div class="board-bar-row">
+        <h2 id="board-title">候选发布</h2>
+        <div class="board-controls">
+          <label for="candidate-select" class="inline-label">打开候选</label>
+          <select id="candidate-select" data-testid="candidate-select" aria-label="选择候选发布"></select>
+          <input id="new-title" class="title-input" placeholder="新候选标题，如：双栈前缀 R002" maxlength="80" aria-label="新候选标题">
+          <button type="button" id="create-candidate" class="quiet" data-testid="create-candidate">新建候选</button>
+          <button type="button" id="refresh-candidate" class="quiet" data-testid="refresh-candidate">刷新</button>
+        </div>
+      </div>
+      <p id="board-meta" class="hint" data-testid="board-meta">尚未选择候选。</p>
+      <div id="review-banner" class="review-banner" data-testid="review-banner" hidden>
+        <strong>卷已被外部推进，候选已保留，请复核。</strong>
+        <span id="review-detail"></span>
+        <div class="controls">
+          <button type="button" id="rebase-button" data-testid="rebase-button">复核并重新锚定到现行代次</button>
+        </div>
+        <ul id="drift-list" class="drift-list"></ul>
+      </div>
+    </section>
+
+    <div class="workbench candidate-grid">
+      <section class="surface" id="part-zone" aria-labelledby="part-title">
+        <h2 id="part-title">我的部分（分别保存）</h2>
+        <form id="part-form">
+          <div class="role-row">
+            <div>
+              <label for="author-role">当前身份（本页保存者）</label>
+              <select id="author-role" data-testid="author-role">
+                <option value="ops" data-name="运营">运营 · ops</option>
+                <option value="engineer" data-name="变更工程师">变更工程师 · engineer</option>
+                <option value="custom" data-name="">自定义…</option>
+              </select>
+            </div>
+            <div id="custom-author-wrap" hidden>
+              <label for="author-custom">自定义标识 / 姓名</label>
+              <input id="author-custom" maxlength="32" placeholder="例如 duty-a">
+            </div>
+          </div>
+          <label for="part-changes">本部分变更清单（每行：前缀 出口；撤告填「撤告」或 null）</label>
+          <textarea id="part-changes" data-testid="part-changes" rows="11" spellcheck="false"
+            placeholder="198.51.100.128/25 flint&#10;2001:db8:0:1::/64 spruce&#10;198.51.100.128/25 撤告"></textarea>
+          <div class="controls">
+            <button type="submit" id="save-part" data-testid="save-part">保存我的部分</button>
+            <button type="button" class="quiet fill-v4" data-testid="fill-v4">填入 IPv4 示例</button>
+            <button type="button" class="quiet fill-v6" data-testid="fill-v6">填入 IPv6 示例</button>
+          </div>
+          <p id="save-receipt" class="result" role="status" data-testid="save-receipt">还没有保存。两位可从同一候选版本各自保存不同前缀。</p>
+        </form>
+        <h3 class="subhead">已保存的部分</h3>
+        <div class="scroll"><table>
+          <thead><tr><th>保存者</th><th>部分标识</th><th>版本</th><th>条数</th><th>时间</th></tr></thead>
+          <tbody id="parts-body" data-testid="parts-body"></tbody>
+        </table></div>
+      </section>
+
+      <section class="surface" id="merge-zone" aria-labelledby="merge-title">
+        <h2 id="merge-title">候选合并结果 <span id="merge-rev" class="rev-pill" data-testid="merge-rev">r—</span></h2>
+        <div id="conflict-box" class="conflict-box" data-testid="conflict-box" aria-live="polite"></div>
+        <div class="scroll entries-scroll"><table>
+          <thead><tr><th>规范前缀</th><th>族</th><th>合并结果</th><th>状态</th><th>贡献者 / 提交数</th></tr></thead>
+          <tbody id="entries-body" data-testid="entries-body"></tbody>
+        </table></div>
+        <h3 class="subhead">候选版本轨迹</h3>
+        <div class="scroll revisions-scroll"><table>
+          <thead><tr><th>版本</th><th>动作</th><th>保存者</th><th>条数</th><th>冲突</th><th>基于</th><th>时间</th></tr></thead>
+          <tbody id="revisions-body" data-testid="revisions-body"></tbody>
+        </table></div>
+      </section>
+    </div>
+
+    <section class="surface sign-zone" id="sign-zone" aria-labelledby="sign-title">
+      <div class="section-line">
+        <h2 id="sign-title">签发者取舍与确认</h2>
+        <div class="signer-line">
+          <label for="signer-name" class="inline-label">签发者</label>
+          <input id="signer-name" data-testid="signer-name" value="值班签发者" maxlength="32">
+        </div>
+      </div>
+      <p class="hint">签发会钉住当前候选版本的完整内容；同前缀冲突必须逐项明确选择一个出口（或撤告）。签发之后另页再保存的新修订不会改变本次签发。</p>
+      <form id="sign-form">
+        <div id="decision-panel" data-testid="decision-panel" class="decision-panel"></div>
+        <div class="controls">
+          <button type="submit" id="sign-button" data-testid="sign-button">确认签发当前版本</button>
+          <button type="button" class="quiet" id="resolve-all-note" hidden>—</button>
+        </div>
+        <p id="sign-result" class="result" role="status" data-testid="sign-result"></p>
+      </form>
+      <h3 class="subhead">签发记录与唯一发布回执</h3>
+      <div id="signings-body" class="signings" data-testid="signings-body"></div>
+    </section>
+
+    <section class="surface verify-zone" aria-labelledby="verify-title">
+      <h2 id="verify-title">持久核对与 JSON 交接</h2>
+      <div class="verify-grid">
+        <div>
+          <h3 class="subhead">发布回执核对</h3>
+          <div class="controls">
+            <input id="receipt-request" data-testid="receipt-request" placeholder="请求标识，如 cand-sig-…" class="grow">
+            <button type="button" id="lookup-receipt" class="quiet" data-testid="lookup-receipt">查回执</button>
+          </div>
+          <p id="receipt-view" class="result" role="status" data-testid="receipt-view">签发后可在此用请求标识核对跨重启保留的唯一回执。</p>
+        </div>
+        <div>
+          <h3 class="subhead">互传 JSON 与持久状态</h3>
+          <div class="controls">
+            <button type="button" id="export-bundle" class="quiet" data-testid="export-bundle">下载候选 JSON</button>
+            <label class="file-button quiet" for="import-file">导入候选 JSON</label>
+            <input id="import-file" type="file" accept="application/json,.json" hidden data-testid="import-file">
+            <button type="button" id="show-state" class="quiet" data-testid="show-state">查看卷状态</button>
+          </div>
+          <p id="handoff-result" class="result" role="status" data-testid="handoff-result">值班之间只传 JSON：导出的交接包含候选事件、取舍与签发记录。</p>
+        </div>
+      </div>
+    </section>
+  </main>
+  <div id="toast" class="toast" role="alert" hidden></div>
+</body>
+</html>
