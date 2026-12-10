@@ -44,7 +44,7 @@ class Volume:
         if self.fenced:
             raise Fault(503, "fenced", "卷的持久化状态不确定，请核对介质后重启。")
 
-    def commit(self, release):
+    def commit(self, release, guard=None):
         with self.mutex:
             existing = prior(self.receipts, release)
             if existing:
@@ -53,6 +53,8 @@ class Volume:
             if release.base != self.revision:
                 raise Fault(409, "stale", "基准代次已改变，请重新观察现行出口。",
                             revision=self.revision)
+            if guard is not None:
+                guard(ReadView(self.revision, self.active, self.layers))
             revision = self.revision + 1
             active = dict(self.active)
             for edit in release.changes:

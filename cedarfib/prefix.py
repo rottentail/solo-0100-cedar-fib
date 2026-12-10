@@ -41,3 +41,11 @@ def ancestors(ip):
     for bits in range(width, -1, -1):
         host = width - bits
         yield Prefix(ip.version, value >> host << host, bits)
+
+
+def contains(outer, inner):
+    """True when inner equals outer or sits strictly inside it."""
+    if outer.family != inner.family or outer.bits > inner.bits:
+        return False
+    shift = (32 if outer.family == 4 else 128) - outer.bits
+    return outer.network >> shift == inner.network >> shift

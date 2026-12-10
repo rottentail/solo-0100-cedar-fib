@@ -1,4 +1,4 @@
-from . import comparison, exchange, forward
+from . import comparison, exchange, forward, transplant
 from .errors import Fault
 from .prefix import address
 from .release import parse_release, valid_token
@@ -10,7 +10,8 @@ class Routes:
         self.readers = {"state": self.state, "receipt": self.receipt,
                         "probe": self.probe, "table": self.table, "job": self.job}
         self.writers = {"publish": self.publish, "pin": self.pin, "unpin": self.unpin,
-                        "compare": self.compare, "verify-table": self.verify, "maintain": self.maintain}
+                        "compare": self.compare, "verify-table": self.verify, "maintain": self.maintain,
+                        "transplant-preview": self.transplant_preview, "transplant": self.transplant_commit}
 
     def handle_operation(self, method, operation, data):
         fn = (self.readers if method == "GET" else self.writers).get(operation)
@@ -26,6 +27,23 @@ class Routes:
 
     def publish(self, data):
         receipt, repeated = self.volume.commit(parse_release(data))
+        return (200 if repeated else 201), {**receipt, "repeated": repeated}
+
+    def transplant_preview(self, data):
+        self.fields(data, "ticket", "source", "target")
+        source, target = transplant.spans(data["source"], data["target"])
+        edits = transplant.plan(self.volume.view(data["ticket"]), source, target)
+        live = self.volume.view()
+        return 200, {"source": source.text, "target": target.text, "base": live.revision,
+                     "count": len(edits), "changes": [edit.wire() for edit in edits],
+                     "conflicts": transplant.clashes(live, edits)}
+
+    def transplant_commit(self, data):
+        self.fields(data, "ticket", "source", "target", "base", "request")
+        source, target = transplant.spans(data["source"], data["target"])
+        edits = transplant.plan(self.volume.view(data["ticket"]), source, target)
+        release = transplant.release_for(data["request"], data["base"], edits)
+        receipt, repeated = self.volume.commit(release, lambda live: transplant.ensure_clear(live, edits))
         return (200 if repeated else 201), {**receipt, "repeated": repeated}
 
     def receipt(self, data):
