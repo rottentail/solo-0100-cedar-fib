@@ -157,6 +157,48 @@ def compare(bank):
     return {'across_two': old_now, 'coverage_only': changed}
 
 
+def impact(bank):
+    bank.seed()
+    first = bank.pin()
+    bank.publish(1, 'withdraw', ('198.51.100.128/25', None),
+                 ('2001:db8:0:1::1/128', None), ('::/0', 'dune'))
+    second = bank.pin()
+    request = {'left': first, 'right': second,
+               'ranges': [{'start': '198.51.100.128', 'end': '198.51.100.255'}, '::/0']}
+    report = bank.call('impact', request)
+    assert report['left'] == 1 and report['right'] == 2
+    v4, v6 = report['scopes']
+    assert v4['family'] == 4 and len(v4['segments']) == 1
+    block = v4['segments'][0]
+    assert (block['start'], block['end'], block['change'], block['addresses']) == \
+        ('198.51.100.128', '198.51.100.255', 'outlet', 128)
+    assert block['left']['prefix'] == '198.51.100.128/25' and block['left']['outlet'] == 'flint'
+    assert block['right']['prefix'] == '198.51.100.0/24' and block['right']['outlet'] == 'amber'
+    v128 = next(item for item in v6['segments'] if item['start'] == '2001:db8:0:1::1')
+    assert v128['change'] == 'outlet'
+    assert v128['left']['prefix'] == '2001:db8:0:1::1/128'
+    assert v128['right']['prefix'] == '2001:db8:0:1::/64'
+    defaulted = [item for item in v6['segments'] if item['change'] == 'appeared']
+    assert defaulted and all(item['right']['prefix'] == '::/0' for item in defaulted)
+    # 范围外与无变化地址不进报告：同代对照返回空，且 .0-.127 不出现
+    empty = bank.call('impact', {'left': first, 'right': first,
+                                  'ranges': [{'start': '198.51.100.0', 'end': '198.51.100.127'}]})
+    assert empty['scopes'][0]['segments'] == []
+    assert all(item['start'] != '198.51.100.0' for item in v4['segments'])
+    # 同一对票复查必须得到相同的代次和区间
+    assert bank.call('impact', request) == report
+    # 压实只动段层，旧票对照区间保持一致
+    bank.maintain('checkpoint')
+    bank.maintain('compact')
+    assert bank.call('impact', request) == report
+    # 输入校验
+    assert bank.call('impact', {'left': first, 'right': second, 'ranges': []}, 422)['code'] == 'impact-size'
+    bad_range = {'left': first, 'right': second,
+                 'ranges': [{'start': '198.51.100.9', 'end': '198.51.100.1'}]}
+    assert bank.call('impact', bad_range, 422)['code'] == 'impact-range'
+    return {'report': report, 'empty_scope': empty['scopes'][0]}
+
+
 def handoff(bank):
     bank.seed()
     old = bank.pin()
@@ -234,7 +276,7 @@ def volume(bank):
     return {'second_owner_rejected': locked.returncode, 'state': state}
 
 
-WORKFLOWS = {fn.__name__: fn for fn in (publish, receipt, probe, pin, unpin, compare, handoff,
+WORKFLOWS = {fn.__name__: fn for fn in (publish, receipt, probe, pin, unpin, compare, impact, handoff,
                                         verify, checkpoint, compact, recovery, volume)}
 
 

@@ -11,7 +11,7 @@
 <body>
   <header class="mast">
     <div><span class="brand">杉径</span><span class="product">转发表</span></div>
-    <nav aria-label="工作区"><a href="#probe-zone">探查</a><a href="#publish-zone">发布</a><a href="#layer-zone">存储卷</a></nav>
+    <nav aria-label="工作区"><a href="#probe-zone">探查</a><a href="#publish-zone">发布</a><a href="#impact-title">影响范围</a><a href="#layer-zone">存储卷</a></nav>
   </header>
   <main>
     <section class="headline">
@@ -49,6 +49,18 @@
           <button type="submit">对照探查</button>
         </form>
         <div class="scroll"><table><thead><tr><th>地址</th><th>原命中</th><th>目标命中</th><th>变化</th></tr></thead><tbody id="probes"></tbody></table></div>
+      </section>
+      <section class="surface comparisons" aria-labelledby="impact-title">
+        <h2 id="impact-title">影响范围对照</h2>
+        <form id="impact-form">
+          <div class="pair"><div><label for="impact-left">原视图</label><select id="impact-left" class="views"></select></div><div><label for="impact-right">目标视图</label><select id="impact-right" class="views"></select></div></div>
+          <label for="impact-ranges">核查范围（每行一个前缀，或「起 止」两个地址）</label>
+          <textarea id="impact-ranges" rows="4" required spellcheck="false" placeholder="198.51.100.128 198.51.100.255&#10;::/0">198.51.100.128 198.51.100.255&#10;::/0</textarea>
+          <p class="hint">逐段输出起止地址、地址数与左右实际命中，区分出口改变、同出口前缀改变、有路变无路。相邻且左右命中一致的区间会自动连起来。</p>
+          <button type="submit">生成影响范围</button>
+        </form>
+        <p id="impact-result" role="status" class="result"></p>
+        <div class="scroll"><table><thead><tr><th>地址族</th><th>变化起止</th><th>地址数</th><th>原命中</th><th>目标命中</th><th>变化</th></tr></thead><tbody id="impact-tbody"></tbody></table></div>
       </section>
       <section class="surface" aria-labelledby="handoff-title">
         <h2 id="handoff-title">交付转发表</h2>
