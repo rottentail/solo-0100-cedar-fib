@@ -30,7 +30,7 @@ python3 -m cedarfib --volume .cedar-volume --port 8741
 | `POST pin` / `POST unpin` | 空对象创建读票，传 `ticket` 释放 |
 | `POST compare` | `left`、`right` 为读票或 `null`，`addresses` 为待比较地址 |
 | `GET table` | 可带 `ticket`，返回指定视图的转发表和摘要 |
-| `POST verify-table` | 原样提交交付表，返回字节语义和摘要核验结果 |
+| `POST verify-table` | 原样提交交付表。成功返回代次与行数；失败返回 422，含 `action`（`resend` 重传原件或 `redo` 重做交付）、`stages`、`digest`（含摘要证实的范围）、行级 `diagnostics` 与 `diagnostic_summary`（最多 32 条定位及其余问题数量） |
 | `POST maintain` / `GET job` | `action` 为 `checkpoint` 或 `compact`，返回 `job` 并按该标识查询结果 |
 
 ## 构建与演练
@@ -40,4 +40,4 @@ python3 -m compileall -q cedarfib
 python3 examples/walkthrough.py all
 ```
 
-演练自动为每条工作流使用临时卷，包含进程强杀、截断尾部和再次重启。项目的独立测试套件延后建立。发布规则和本地卷的边界见 `PROJECT_SPEC.md`。
+演练自动为每条工作流使用临时卷，包含进程强杀、截断尾部和再次重启。核验演练另外覆盖异卷完好交付、摘要不符但内容可读、摘要一致却含规范化冲突和超前代次的表，以及未传完 JSON 的请求。项目的独立测试套件延后建立。发布规则和本地卷的边界见 `PROJECT_SPEC.md`。

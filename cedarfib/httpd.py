@@ -40,7 +40,7 @@ class Handler(BaseHTTPRequestHandler):
             if method == "POST" and target.query:
                 raise Fault(422, "query", "此操作的参数须随 JSON 请求体传入。")
             size = SEGMENT_BYTES + BODY_BYTES if operation == "verify-table" else BODY_BYTES
-            data = query_values(target.query) if method == "GET" else json_object(self, size)
+            data = query_values(target.query) if method == "GET" else json_object(self, size, operation)
             status, body = self.server.routes.handle_operation(method, operation, data)
             self.respond(status, "application/json; charset=utf-8", encode(body))
         except Fault as exc:

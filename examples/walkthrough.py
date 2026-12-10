@@ -1,18 +1,23 @@
 """Bounded walkthroughs of the running service on disposable volumes."""
 import argparse
 from concurrent.futures import ThreadPoolExecutor
+from http.client import HTTPConnection
 import json
 from pathlib import Path
+from socket import SHUT_WR
 import subprocess
 import sys
 import tempfile
 from time import monotonic, sleep
 from urllib.error import HTTPError
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlsplit
 from urllib.request import Request, urlopen
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
+sys.path.insert(0, str(ROOT))
+from cedarfib.encoding import encode, fingerprint  # noqa: E402
+
 SAMPLE = json.loads((HERE / 'cedar-release.json').read_text())
 V4 = '198.51.100.129'
 V6 = '2001:db8:0:1::1'
@@ -172,6 +177,12 @@ def handoff(bank):
     return {'fixed_sha256': frozen['sha256'], 'fixed_count': 6, 'live_sha256': live['sha256'], 'live_count': 5}
 
 
+def _triage(report):
+    return {'action': report['action'], 'stages': report['stages'],
+            'rows': [[item['row'], item['kind']] for item in report['diagnostics']],
+            'summary': report['diagnostic_summary'], 'digest': report['digest']['matches']}
+
+
 def verify(bank):
     bank.seed()
     package = bank.call('table')
@@ -179,7 +190,51 @@ def verify(bank):
     package['table']['routes'][0]['outlet'] = 'different'
     bad = bank.call('verify-table', package, 422)
     assert ok['routes'] == 6 and bad['code'] == 'bad-table' and bank.probe()['revision'] == 1
-    return {'verified': ok, 'reject': bad['code'], 'live_revision': 1}
+    assert bad['action'] == 'resend' and bad['digest']['matches'] is False
+    # 1. intact delivery from another volume: checksum and rows hold, not this volume
+    intact = {'table': {'format': 'cedar-table-1', 'volume': 'foreign-volume', 'revision': 2,
+                        'routes': [{'prefix': '10.0.0.0/8', 'outlet': 'amber', 'published': 1},
+                                   {'prefix': '2001:db8::/32', 'outlet': 'quartz', 'published': 1}]}}
+    intact['sha256'] = fingerprint(encode(intact['table']))
+    accepted = bank.call('verify-table', intact)
+    assert accepted['valid'] and accepted['volume'] == 'foreign-volume' and accepted['routes'] == 2
+    # 2. digest mismatch while rows stay readable: resend, no row verdict
+    readable = {key: value for key, value in package.items()}
+    mismatch = bank.call('verify-table', readable, 422)
+    assert mismatch['action'] == 'resend' and mismatch['diagnostics'] == []
+    # 3. digest matches but canonical, duplicate and ahead rows appear
+    rows = [{'prefix': '10.0.0.0/8', 'outlet': 'amber', 'published': 1},
+            {'prefix': '10.0.0.0/08', 'outlet': 'amber', 'published': 1},
+            {'prefix': '10.0.0.0/8', 'outlet': 'amber', 'published': 1},
+            {'prefix': '10.1.0.0/16', 'outlet': 'flint', 'published': 9},
+            {'prefix': '::1/128', 'outlet': 'amber', 'published': 1},
+            {'prefix': '::/0', 'outlet': 'quartz', 'published': 1}]
+    table = {'format': 'cedar-table-1', 'volume': 'v', 'revision': 3, 'routes': rows}
+    conflicting = bank.call('verify-table', {'table': table, 'sha256': fingerprint(encode(table))}, 422)
+    assert conflicting['action'] == 'redo' and conflicting['stages'] == ['rows']
+    assert [(item['row'], item['kind']) for item in conflicting['diagnostics']] == [
+        (2, 'prefix-canonical'), (2, 'duplicate-prefix'), (3, 'duplicate-prefix'),
+        (4, 'published-ahead'), (6, 'order')]
+    # 4. JSON body that never finished arriving: no acceptance, ask for the original again
+    endpoint = bank.url + '/cedar/v1/verify-table'
+    body = encode({'table': package['table'], 'sha256': package['sha256']})
+    connection = HTTPConnection(urlsplit(endpoint).netloc, timeout=5)
+    connection.putrequest('POST', urlsplit(endpoint).path)
+    connection.putheader('Content-Type', 'application/json')
+    connection.putheader('Content-Length', str(len(body)))
+    connection.endheaders()
+    connection.send(body[:len(body) // 2])
+    connection.sock.shutdown(SHUT_WR)
+    try:
+        reply = connection.getresponse()
+        cut = json.load(reply)
+    finally:
+        connection.close()
+    assert reply.status == 400 and cut['action'] == 'resend' and not cut['valid']
+    assert cut['digest']['matches'] is None
+    assert bank.probe()['revision'] == 1 and bank.call('verify-table', intact)['routes'] == 2
+    return {'verified': ok, 'reject': bad['code'], 'mismatch': _triage(mismatch),
+            'foreign': accepted, 'conflicts': _triage(conflicting), 'truncated': _triage(cut)}
 
 
 def checkpoint(bank):

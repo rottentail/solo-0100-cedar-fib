@@ -3,6 +3,7 @@ from urllib.parse import parse_qsl
 
 from .encoding import decode
 from .errors import Fault
+from .exchange import transport_fault
 
 
 def query_values(query):
@@ -17,7 +18,15 @@ def query_values(query):
     return values
 
 
-def json_object(handler, limit):
+class ShortBody(Exception):
+    """Fewer bytes arrived than Content-Length declared."""
+
+
+class MalformedBody(Exception):
+    """All declared bytes arrived, but they are not a JSON object."""
+
+
+def json_object(handler, limit, operation=None):
     lengths = handler.headers.get_all("Content-Length", [])
     if handler.headers.get("Transfer-Encoding") or len(lengths) != 1 or not lengths[0].isascii() or not lengths[0].isdigit() or len(lengths[0]) > 10:
         raise Fault(400, "length", "请求体须有一个合法的 Content-Length。")
@@ -29,12 +38,24 @@ def json_object(handler, limit):
     try:
         data = handler.rfile.read(count)
         if len(data) != count:
-            raise ValueError("short body")
-        obj = decode(data)
+            raise ShortBody()
+        try:
+            obj = decode(data)
+        except (ValueError, RecursionError) as exc:
+            raise MalformedBody() from exc
         if not isinstance(obj, dict):
-            raise ValueError("object required")
+            raise MalformedBody()
         return obj
     except socket.timeout as exc:
+        if operation == "verify-table":
+            raise transport_fault("等待请求字节超时，JSON 没有传完。") from exc
         raise Fault(408, "body-time", "等待请求字节超时。") from exc
-    except (ValueError, RecursionError) as exc:
+    except ShortBody as exc:
+        if operation == "verify-table":
+            raise transport_fault("请求体字节少于声明的 Content-Length，JSON 没有传完。") from exc
+        raise Fault(400, "json", "JSON 请求体不完整或格式不合法。") from exc
+    except MalformedBody as exc:
+        if operation == "verify-table":
+            raise transport_fault("请求体已收齐，但无法解析为交付包；可能已损坏，或本身就是坏文件。",
+                                  complete=True) from exc
         raise Fault(400, "json", "JSON 请求体不完整或格式不合法。") from exc
