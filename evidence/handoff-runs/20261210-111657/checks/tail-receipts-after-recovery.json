@@ -1,0 +1,14 @@
+{
+  "seed": {
+    "count": 6,
+    "digest": "b4ae7e7d7505b374c48676e9f82eda97503bc6a919956a54a5bdb349ebacde4d",
+    "request": "seed-r1210111657",
+    "revision": 1
+  },
+  "drop": {
+    "count": 1,
+    "digest": "6b3331329c7d37a6e5b2f0985a5c203d68a777bdacfb24084f592c99b6d89366",
+    "request": "drop-r1210111657",
+    "revision": 2
+  }
+}

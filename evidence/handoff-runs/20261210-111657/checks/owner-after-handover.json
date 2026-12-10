@@ -1,0 +1,29 @@
+{
+  "probe_210": {
+    "address": "198.51.100.210",
+    "match": {
+      "outlet": "owner-relay",
+      "prefix": "198.51.100.210/32",
+      "published": 3
+    },
+    "revision": 3
+  },
+  "probe_v4": {
+    "address": "198.51.100.129",
+    "match": {
+      "outlet": "amber",
+      "prefix": "198.51.100.0/24",
+      "published": 1
+    },
+    "revision": 3
+  },
+  "new_ticket_probe": {
+    "address": "198.51.100.210",
+    "match": {
+      "outlet": "owner-relay",
+      "prefix": "198.51.100.210/32",
+      "published": 3
+    },
+    "revision": 3
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "active": 6,
+  "generation": 0,
+  "layers": [],
+  "pins": 1,
+  "receipts": 1,
+  "restart": {
+    "discarded_bytes": 0,
+    "elapsed_ms": 4.691,
+    "orphan_runs": 0,
+    "replayed": 0,
+    "revision": 0
+  },
+  "revision": 1,
+  "through": 0,
+  "volume": "bf74bc0a5ac045cda701d49c6b957f5f",
+  "wal_bytes": 354,
+  "writable": true
+}

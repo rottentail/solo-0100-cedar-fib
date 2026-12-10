@@ -1,0 +1,10 @@
+{
+  "label": "boundary-segment-start",
+  "volume": "/workspace/evidence/handoff-runs/20261210-111657/scenes/boundary/reject-attempt",
+  "returncode": 2,
+  "elapsed_seconds": 0.143,
+  "timed_out": false,
+  "stdout": "",
+  "stderr": "卷启动失败：layer could not be verified: layer-e75931f7785a4466ae1663fe78b2355f.run\n",
+  "inventory_unchanged": true
+}

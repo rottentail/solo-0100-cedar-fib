@@ -1,0 +1,71 @@
+{
+  "tool": "examples/inspect_volume.py",
+  "volume": "/workspace/evidence/handoff-runs/20261210-111657/scenes/owner/original",
+  "checked_at_utc": "2026-12-10T11:17:00Z",
+  "files": [
+    {
+      "name": "cedar.lock",
+      "size": 0
+    },
+    {
+      "name": "cedar.manifest",
+      "size": 177
+    },
+    {
+      "name": "cedar.wal",
+      "size": 610
+    }
+  ],
+  "classification": "clean",
+  "first_step": "卷链完整且无持有者：可按接班流程启动，或把当前端口交给在跑实例。",
+  "owner": {
+    "lock_file": true,
+    "flock": "free-acquired-and-released",
+    "holders": []
+  },
+  "wal": {
+    "bytes": 610,
+    "verified_frames": 3,
+    "last_revision": 3,
+    "consumed_bytes": 610,
+    "trailing_bytes": 0,
+    "frames": [
+      {
+        "revision": 1,
+        "offset": 0,
+        "size": 334,
+        "crc_ok": true
+      },
+      {
+        "revision": 2,
+        "offset": 354,
+        "size": 103,
+        "crc_ok": true
+      },
+      {
+        "revision": 3,
+        "offset": 477,
+        "size": 113,
+        "crc_ok": true
+      }
+    ],
+    "status": "ok",
+    "damage": null
+  },
+  "manifest": {
+    "ok": true,
+    "identity": "bf74bc0a5ac045cda701d49c6b957f5f",
+    "generation": 0,
+    "through": 0,
+    "runs": []
+  },
+  "segments": [],
+  "file_classification": "clean",
+  "read_only_audit": {
+    "open_events": 4,
+    "writable_open_events": [],
+    "mutation_events": [],
+    "zero_volume_writes": true
+  },
+  "elapsed_ms": 1.08
+}

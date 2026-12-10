@@ -1,0 +1,10 @@
+{
+  "label": "owner-second-port-fixed",
+  "volume": "/workspace/evidence/handoff-runs/20261210-111657/scenes/owner/original",
+  "returncode": 2,
+  "elapsed_seconds": 0.097,
+  "timed_out": false,
+  "stdout": "",
+  "stderr": "卷启动失败：[Errno 11] Resource temporarily unavailable\n",
+  "inventory_unchanged": true
+}

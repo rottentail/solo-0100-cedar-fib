@@ -1,0 +1,20 @@
+{
+  "cedar.lock": {
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "size": 0,
+    "mtime_ns": 1796901418041060053,
+    "ctime_ns": 1796901418041084012
+  },
+  "cedar.manifest": {
+    "sha256": "7bfef7b4fccc214d939c1432071ce43bf6ce8e80bd246fffa4d5cd798de9e000",
+    "size": 177,
+    "mtime_ns": 1796901418042028600,
+    "ctime_ns": 1796901418042894646
+  },
+  "cedar.wal": {
+    "sha256": "3aa20ed7e574a33ea84abe08e13921fc2840ecbc1e559f061b412b873cf86011",
+    "size": 472,
+    "mtime_ns": 1796901418056319587,
+    "ctime_ns": 1796901418056319587
+  }
+}

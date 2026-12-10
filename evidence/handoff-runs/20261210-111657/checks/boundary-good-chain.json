@@ -1,0 +1,44 @@
+{
+  "state": {
+    "active": 1,
+    "generation": 1,
+    "layers": [
+      {
+        "bytes": 230,
+        "digest": "689df7ea1ab01d4dd041fb323b7c1a990a09dcc96415c2b7a886114ddc3ecf44",
+        "entries": 6,
+        "name": "layer-e75931f7785a4466ae1663fe78b2355f.run",
+        "through": 1
+      }
+    ],
+    "pins": 0,
+    "receipts": 2,
+    "restart": {
+      "discarded_bytes": 0,
+      "elapsed_ms": 1.603,
+      "orphan_runs": 0,
+      "replayed": 1,
+      "revision": 2
+    },
+    "revision": 2,
+    "through": 1,
+    "volume": "5d5f2235ac254d248ef20d2ebc1da4e7",
+    "wal_bytes": 485,
+    "writable": true
+  },
+  "probe_200": {
+    "address": "198.51.100.200",
+    "match": {
+      "outlet": "boundary-relay",
+      "prefix": "198.51.100.200/32",
+      "published": 2
+    },
+    "revision": 2
+  },
+  "receipt": {
+    "count": 1,
+    "digest": "1687e3aacbef0f3ae67c03e7179b0fd365e9d536d19b9abc71ba2ce77f17dbc4",
+    "request": "bd-after-r1210111657",
+    "revision": 2
+  }
+}

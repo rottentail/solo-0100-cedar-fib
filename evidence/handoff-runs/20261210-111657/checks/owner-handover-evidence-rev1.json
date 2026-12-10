@@ -1,0 +1,39 @@
+{
+  "evidence_kind": "handover-snapshot",
+  "captured_at_utc": "20261210T111700Z",
+  "volume": "/workspace/evidence/handoff-runs/20261210-111657/scenes/owner/original",
+  "owner_pid": 4179,
+  "owner_url": "http://127.0.0.1:49689",
+  "state": {
+    "active": 6,
+    "generation": 0,
+    "layers": [],
+    "pins": 1,
+    "receipts": 1,
+    "restart": {
+      "discarded_bytes": 0,
+      "elapsed_ms": 4.691,
+      "orphan_runs": 0,
+      "replayed": 0,
+      "revision": 0
+    },
+    "revision": 1,
+    "through": 0,
+    "volume": "bf74bc0a5ac045cda701d49c6b957f5f",
+    "wal_bytes": 354,
+    "writable": true
+  },
+  "base_revision_for_next_publish": 1,
+  "seed_request": "own-seed-r1210111657",
+  "process_local_ticket": "nwdEE9o-G4gd67f7_WvueOuX",
+  "ticket_probe_v4": {
+    "address": "198.51.100.129",
+    "match": {
+      "outlet": "flint",
+      "prefix": "198.51.100.128/25",
+      "published": 1
+    },
+    "revision": 1
+  },
+  "note": "读票仅在持有者进程内存活；本快照中的 ticket 不是跨重启凭证。"
+}

@@ -1,0 +1,53 @@
+{
+  "state": {
+    "active": 7,
+    "generation": 0,
+    "layers": [],
+    "pins": 0,
+    "receipts": 2,
+    "restart": {
+      "discarded_bytes": 0,
+      "elapsed_ms": 0.739,
+      "orphan_runs": 0,
+      "replayed": 2,
+      "revision": 2
+    },
+    "revision": 2,
+    "through": 0,
+    "volume": "48c0fff97299464389b6a4da979db075",
+    "wal_bytes": 475,
+    "writable": true
+  },
+  "receipts": [
+    {
+      "count": 6,
+      "digest": "c767f89f4b1f1feb187e1bdafd8191ab85d387918e7055ffb38fecad31ae8fc9",
+      "request": "wb-seed-r1210111657",
+      "revision": 1
+    },
+    {
+      "count": 1,
+      "digest": "fe8e683ab2cb4add5d7d39671ab9ce7a1c8de163c5b48147b3a4c2b07acec68b",
+      "request": "wb-two-r1210111657",
+      "revision": 2
+    }
+  ],
+  "probe_193": {
+    "address": "198.51.100.193",
+    "match": {
+      "outlet": "walnut",
+      "prefix": "198.51.100.192/26",
+      "published": 2
+    },
+    "revision": 2
+  },
+  "probe_v4": {
+    "address": "198.51.100.129",
+    "match": {
+      "outlet": "flint",
+      "prefix": "198.51.100.128/25",
+      "published": 1
+    },
+    "revision": 2
+  }
+}

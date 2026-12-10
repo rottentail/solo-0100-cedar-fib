@@ -1,0 +1,77 @@
+{
+  "tool": "examples/inspect_volume.py",
+  "volume": "/workspace/evidence/handoff-runs/20261210-111657/scenes/boundary/gap-original",
+  "checked_at_utc": "2026-12-10T11:16:59Z",
+  "files": [
+    {
+      "name": "cedar.lock",
+      "size": 0
+    },
+    {
+      "name": "cedar.manifest",
+      "size": 318
+    },
+    {
+      "name": "cedar.wal",
+      "size": 23
+    },
+    {
+      "name": "layer-e75931f7785a4466ae1663fe78b2355f.run",
+      "size": 230
+    }
+  ],
+  "classification": "flushed-boundary-gap",
+  "first_step": "第一步：停止启动尝试并封存（清单已刷边界代次高于日志完整链）；核对是否拿错副本或被截断；从边界一致的完好副本恢复后再接单。",
+  "owner": {
+    "lock_file": true,
+    "flock": "free-acquired-and-released",
+    "holders": []
+  },
+  "wal": {
+    "bytes": 23,
+    "verified_frames": 0,
+    "last_revision": 0,
+    "consumed_bytes": 0,
+    "trailing_bytes": 23,
+    "frames": [],
+    "status": "incomplete-tail",
+    "damage": null,
+    "partial": {
+      "offset": 0,
+      "header_size": 20,
+      "declared_body": 333,
+      "available_body": 3,
+      "tail_hex_prefix": "434657310000014d0000000000000001"
+    }
+  },
+  "manifest": {
+    "ok": true,
+    "identity": "5d5f2235ac254d248ef20d2ebc1da4e7",
+    "generation": 1,
+    "through": 1,
+    "runs": [
+      {
+        "name": "layer-e75931f7785a4466ae1663fe78b2355f.run",
+        "digest": "689df7ea1ab01d4dd041fb323b7c1a990a09dcc96415c2b7a886114ddc3ecf44",
+        "through": 1
+      }
+    ]
+  },
+  "segments": [
+    {
+      "name": "layer-e75931f7785a4466ae1663fe78b2355f.run",
+      "through": 1,
+      "ok": true,
+      "bytes": 230,
+      "entries": 6
+    }
+  ],
+  "file_classification": "flushed-boundary-gap",
+  "read_only_audit": {
+    "open_events": 5,
+    "writable_open_events": [],
+    "mutation_events": [],
+    "zero_volume_writes": true
+  },
+  "elapsed_ms": 1.16
+}

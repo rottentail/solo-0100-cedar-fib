@@ -1,0 +1,10 @@
+{
+  "label": "boundary-gap-start",
+  "volume": "/workspace/evidence/handoff-runs/20261210-111657/scenes/boundary/gap-attempt",
+  "returncode": 2,
+  "elapsed_seconds": 0.055,
+  "timed_out": false,
+  "stdout": "",
+  "stderr": "卷启动失败：journal ended before installed boundary\n",
+  "inventory_unchanged": true
+}

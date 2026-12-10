@@ -1,0 +1,70 @@
+{
+  "tool": "examples/inspect_volume.py",
+  "volume": "/workspace/evidence/handoff-runs/20261210-111657/scenes/tail/original",
+  "checked_at_utc": "2026-12-10T11:16:58Z",
+  "files": [
+    {
+      "name": "cedar.lock",
+      "size": 0
+    },
+    {
+      "name": "cedar.manifest",
+      "size": 177
+    },
+    {
+      "name": "cedar.wal",
+      "size": 472
+    }
+  ],
+  "classification": "incomplete-tail-recoverable",
+  "first_step": "第一步：保持原卷不再被其他进程打开；先固化清单与哈希，再在隔离副本上复核启动清理；确认 discarded_bytes 等于尾字节数后，才在原卷启动恢复，随后核对原回执与点查。",
+  "owner": {
+    "lock_file": true,
+    "flock": "free-acquired-and-released",
+    "holders": []
+  },
+  "wal": {
+    "bytes": 472,
+    "verified_frames": 2,
+    "last_revision": 2,
+    "consumed_bytes": 466,
+    "trailing_bytes": 6,
+    "frames": [
+      {
+        "revision": 1,
+        "offset": 0,
+        "size": 330,
+        "crc_ok": true
+      },
+      {
+        "revision": 2,
+        "offset": 350,
+        "size": 96,
+        "crc_ok": true
+      }
+    ],
+    "status": "incomplete-tail",
+    "damage": null,
+    "partial": {
+      "offset": 466,
+      "available_tail": 6,
+      "tail_hex_prefix": "434657310000"
+    }
+  },
+  "manifest": {
+    "ok": true,
+    "identity": "887c88230b2c444da46c5f01644ee121",
+    "generation": 0,
+    "through": 0,
+    "runs": []
+  },
+  "segments": [],
+  "file_classification": "incomplete-tail-recoverable",
+  "read_only_audit": {
+    "open_events": 4,
+    "writable_open_events": [],
+    "mutation_events": [],
+    "zero_volume_writes": true
+  },
+  "elapsed_ms": 1.25
+}

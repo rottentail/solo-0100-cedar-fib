@@ -33,11 +33,30 @@ python3 -m cedarfib --volume .cedar-volume --port 8741
 | `POST verify-table` | 原样提交交付表，返回字节语义和摘要核验结果 |
 | `POST maintain` / `GET job` | `action` 为 `checkpoint` 或 `compact`，返回 `job` 并按该标识查询结果 |
 
+## 接班与事故处理
+
+夜里常见的三种相似现场——进程留下不完整日志尾、不同副本里的完整坏帧/已刷边界损坏、
+另一进程仍持有原卷——都有可照做的值班说明和隔离复核证据：
+
+- 值班说明：[`docs/handoff-runbook.md`](docs/handoff-runbook.md)（5 分钟识别卡、零写入闸门、
+  分类处置、接续验收回路、读票与回执分离、证据过期处置）
+- 一页纸识别卡：[`docs/handoff-triage-card.md`](docs/handoff-triage-card.md)
+- 只读卷检查器：`python3 examples/inspect_volume.py --volume .cedar-volume --json`
+- 隔离复核演练（自动生成证据包）：`python3 examples/handoff_drill.py`
+- 已留证据与独立检查方法：[`evidence/README.md`](evidence/README.md)（首批运行
+  `evidence/handoff-runs/20261210-111657/`，84/84 检查通过）
+
+要点：判定前对原卷只读、写入次数为 0；末尾不足一帧可由启动清理且原回执保留；
+完整坏帧或清单/段边界错误一律拒启封存，不得当半帧截断；卷独占绑定
+`cedar.lock` 而非端口，换端口不能启动第二实例；接续成功必须完成“新发布 +
+点查 + 再次启动”，并区分随重启失效的读票与跨重启保留的发布回执。
+
 ## 构建与演练
 
 ```bash
 python3 -m compileall -q cedarfib
 python3 examples/walkthrough.py all
+python3 examples/handoff_drill.py
 ```
 
-演练自动为每条工作流使用临时卷，包含进程强杀、截断尾部和再次重启。项目的独立测试套件延后建立。发布规则和本地卷的边界见 `PROJECT_SPEC.md`。
+演练自动为每条工作流使用临时卷，包含进程强杀、截断尾部和再次重启。项目的独立测试套件延后建立。发布规则和本地卷的边界见 `PROJECT_SPEC.md`；接班分诊与事故处置见 `docs/handoff-runbook.md`。

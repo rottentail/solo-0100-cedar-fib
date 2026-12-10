@@ -28,3 +28,5 @@
 ## 运行验证
 
 `python3 examples/walkthrough.py all` 每项创建临时卷，通过真实 HTTP 操作校验发布、回执、单地址探查、固定、释放、对照、交付、核验、刷段、压实、崩溃恢复和卷独占。正式自动化测试延后建立。
+
+接班与事故处置另有 `python3 examples/handoff_drill.py`：在隔离卷上复核不完整尾清理后回执保留、完整坏帧与已刷边界错误拒启、换端口仍受卷独占拒绝，并强制执行判定前原卷零写入闸门，产出可独立校验的证据包；值班流程见 `docs/handoff-runbook.md`，只读分诊见 `examples/inspect_volume.py`。

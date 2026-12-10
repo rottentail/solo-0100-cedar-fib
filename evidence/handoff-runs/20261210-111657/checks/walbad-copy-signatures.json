@@ -1,0 +1,20 @@
+{
+  "bad-original": {
+    "damage_offset": 475,
+    "bad_revision": 3,
+    "damage": "invalid journal checksum at revision 3",
+    "wal_sha256": "b53384fe75e221345c300975deec14b910869d6374f9d4f6e98195ad42fb64b3"
+  },
+  "copy-1": {
+    "damage_offset": 475,
+    "bad_revision": 3,
+    "damage": "invalid journal checksum at revision 3",
+    "wal_sha256": "b53384fe75e221345c300975deec14b910869d6374f9d4f6e98195ad42fb64b3"
+  },
+  "copy-2": {
+    "damage_offset": 475,
+    "bad_revision": 3,
+    "damage": "invalid journal checksum at revision 3",
+    "wal_sha256": "b53384fe75e221345c300975deec14b910869d6374f9d4f6e98195ad42fb64b3"
+  }
+}

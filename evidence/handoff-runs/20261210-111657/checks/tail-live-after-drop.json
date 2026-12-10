@@ -1,0 +1,9 @@
+{
+  "address": "198.51.100.129",
+  "match": {
+    "outlet": "amber",
+    "prefix": "198.51.100.0/24",
+    "published": 1
+  },
+  "revision": 2
+}

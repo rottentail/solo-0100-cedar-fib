@@ -1,0 +1,1668 @@
+{
+  "drill": "examples/handoff_drill.py",
+  "run_id": "20261210-111657",
+  "tag": "r1210111657",
+  "started_at_utc": "2026-12-10T11:16:57Z",
+  "finished_at_utc": "2026-12-10T11:17:00Z",
+  "environment": {
+    "python": "3.11.2",
+    "platform": "Linux-7.2.12-orbstack-00394-gbecdd6130068-aarch64-with-glibc2.36",
+    "cwd": "/workspace",
+    "git_commit": "7ce9b128a528d70a10cb6471843234d34d389e2b"
+  },
+  "inputs": {
+    "drill_sha256": "31af726502a5f4b73478921b7594816724cbfb388055cc41c72c19d5dc070732",
+    "inspector_sha256": "0bae6a04fb81bbdd024eea30bac19121024b1592d3d2efd666f3dcc1ea126256",
+    "sample_release_sha256": "3c8c5511bb546d01e8dd1cd915f8fd971a23d590bb81c422f816dce5620d95d4"
+  },
+  "triage_budget_seconds_per_state": 300,
+  "max_triage_elapsed_seconds": 0.057,
+  "all_checks_passed": true,
+  "totals": {
+    "checks": 84,
+    "passed": 84,
+    "failed": 0
+  },
+  "scenes": [
+    {
+      "id": "tail",
+      "title": "现场一：进程结束留下不完整日志尾",
+      "checks": [
+        {
+          "id": "tail.seed-rev1",
+          "desc": "样例发布确认代次 1",
+          "passed": true,
+          "detail": {
+            "receipt": {
+              "count": 6,
+              "digest": "b4ae7e7d7505b374c48676e9f82eda97503bc6a919956a54a5bdb349ebacde4d",
+              "repeated": false,
+              "request": "seed-r1210111657",
+              "revision": 1
+            }
+          }
+        },
+        {
+          "id": "tail.old-ticket-flint",
+          "desc": "崩溃前读票固定在 rev1 的 flint /25",
+          "passed": true,
+          "detail": {
+            "probe": {
+              "address": "198.51.100.129",
+              "match": {
+                "outlet": "flint",
+                "prefix": "198.51.100.128/25",
+                "published": 1
+              },
+              "revision": 1
+            }
+          }
+        },
+        {
+          "id": "tail.rev2-withdraw-fallback-amber",
+          "desc": "撤告 /25 后现行点查回退 /24 amber",
+          "passed": true,
+          "detail": {
+            "receipt": {
+              "count": 1,
+              "digest": "6b3331329c7d37a6e5b2f0985a5c203d68a777bdacfb24084f592c99b6d89366",
+              "repeated": false,
+              "request": "drop-r1210111657",
+              "revision": 2
+            },
+            "probe": {
+              "address": "198.51.100.129",
+              "match": {
+                "outlet": "amber",
+                "prefix": "198.51.100.0/24",
+                "published": 1
+              },
+              "revision": 2
+            }
+          }
+        },
+        {
+          "id": "tail.torn-tail-injected",
+          "desc": "注入 6 字节不足一帧的尾（CFW1+半截长度）",
+          "passed": true,
+          "detail": {
+            "good_wal_size": 466,
+            "wal_size": 472
+          }
+        },
+        {
+          "id": "tail.triage-original-class",
+          "desc": "original 只读判定为 incomplete-tail-recoverable",
+          "passed": true,
+          "detail": {
+            "actual": "incomplete-tail-recoverable",
+            "damage": false
+          }
+        },
+        {
+          "id": "tail.triage-original-zero-write",
+          "desc": "original 判定阶段原卷写入次数为 0（哈希不变+检查器零写审计）",
+          "passed": true,
+          "detail": {
+            "elapsed_seconds": 0.037,
+            "writable_opens": [],
+            "mutation_events": [],
+            "changed": []
+          }
+        },
+        {
+          "id": "tail.triage-tail-bytes",
+          "desc": "检查器报告尾部 6 字节、2 个完整校验帧",
+          "passed": true,
+          "detail": {
+            "wal": {
+              "bytes": 472,
+              "verified_frames": 2,
+              "last_revision": 2,
+              "consumed_bytes": 466,
+              "trailing_bytes": 6,
+              "frames": [
+                {
+                  "revision": 1,
+                  "offset": 0,
+                  "size": 330,
+                  "crc_ok": true
+                },
+                {
+                  "revision": 2,
+                  "offset": 350,
+                  "size": 96,
+                  "crc_ok": true
+                }
+              ],
+              "status": "incomplete-tail",
+              "damage": null,
+              "partial": {
+                "offset": 466,
+                "available_tail": 6,
+                "tail_hex_prefix": "434657310000"
+              }
+            }
+          }
+        },
+        {
+          "id": "tail.recovery-trim",
+          "desc": "隔离副本启动清理 6 字节并重放 2 帧，代次仍为 2",
+          "passed": true,
+          "detail": {
+            "restart": {
+              "discarded_bytes": 6,
+              "elapsed_ms": 1.572,
+              "orphan_runs": 0,
+              "replayed": 2,
+              "revision": 2
+            },
+            "wal_bytes": 466,
+            "expected_good": 466
+          }
+        },
+        {
+          "id": "tail.receipt-rev1-survives",
+          "desc": "尾部清理后原回执 seed 仍在且内容一致",
+          "passed": true,
+          "detail": {
+            "expected": {
+              "count": 6,
+              "digest": "b4ae7e7d7505b374c48676e9f82eda97503bc6a919956a54a5bdb349ebacde4d",
+              "repeated": false,
+              "request": "seed-r1210111657",
+              "revision": 1
+            },
+            "actual": {
+              "count": 6,
+              "digest": "b4ae7e7d7505b374c48676e9f82eda97503bc6a919956a54a5bdb349ebacde4d",
+              "request": "seed-r1210111657",
+              "revision": 1
+            }
+          }
+        },
+        {
+          "id": "tail.receipt-rev2-survives",
+          "desc": "尾部清理后原回执 drop 仍在且代次 2",
+          "passed": true,
+          "detail": {
+            "expected": {
+              "count": 1,
+              "digest": "6b3331329c7d37a6e5b2f0985a5c203d68a777bdacfb24084f592c99b6d89366",
+              "repeated": false,
+              "request": "drop-r1210111657",
+              "revision": 2
+            },
+            "actual": {
+              "count": 1,
+              "digest": "6b3331329c7d37a6e5b2f0985a5c203d68a777bdacfb24084f592c99b6d89366",
+              "request": "drop-r1210111657",
+              "revision": 2
+            }
+          }
+        },
+        {
+          "id": "tail.old-ticket-dead",
+          "desc": "重启后崩溃前读票失效：404 ticket（与持久回执分开）",
+          "passed": true,
+          "detail": {
+            "status": 404,
+            "body": {
+              "code": "ticket",
+              "message": "找不到读票，可能已经释放或进程已重启。"
+            }
+          }
+        },
+        {
+          "id": "tail.continue-publish",
+          "desc": "以现行 base=2 做一次新发布，得到代次 3",
+          "passed": true,
+          "detail": {
+            "receipt": {
+              "count": 1,
+              "digest": "0183c1b3719a1f14b97ad39de7f0c648613d125695e9fa6283b804dc7e855a00",
+              "repeated": false,
+              "request": "continue-r1210111657",
+              "revision": 3
+            }
+          }
+        },
+        {
+          "id": "tail.continue-point-query",
+          "desc": "点查新 /32 命中 cedar-cont 且发布代次正确；锚点仍 amber",
+          "passed": true,
+          "detail": {
+            "point": {
+              "address": "198.51.100.200",
+              "match": {
+                "outlet": "cedar-cont",
+                "prefix": "198.51.100.200/32",
+                "published": 3
+              },
+              "revision": 3
+            },
+            "anchor": {
+              "address": "198.51.100.129",
+              "match": {
+                "outlet": "amber",
+                "prefix": "198.51.100.0/24",
+                "published": 1
+              },
+              "revision": 3
+            }
+          }
+        },
+        {
+          "id": "tail.new-ticket-works",
+          "desc": "恢复后新建读票可固定新代次视图",
+          "passed": true,
+          "detail": {
+            "probe": {
+              "address": "198.51.100.200",
+              "match": {
+                "outlet": "cedar-cont",
+                "prefix": "198.51.100.200/32",
+                "published": 3
+              },
+              "revision": 3
+            }
+          }
+        },
+        {
+          "id": "tail.second-restart-revision",
+          "desc": "再次启动后代次保持 3，本次无尾可清理",
+          "passed": true,
+          "detail": {
+            "state": {
+              "discarded_bytes": 0,
+              "elapsed_ms": 0.954,
+              "orphan_runs": 0,
+              "replayed": 3,
+              "revision": 3
+            }
+          }
+        },
+        {
+          "id": "tail.second-restart-receipt-and-probe",
+          "desc": "二启后新回执仍在、点查出口不变",
+          "passed": true,
+          "detail": {
+            "receipt": {
+              "count": 1,
+              "digest": "0183c1b3719a1f14b97ad39de7f0c648613d125695e9fa6283b804dc7e855a00",
+              "request": "continue-r1210111657",
+              "revision": 3
+            },
+            "probe": {
+              "address": "198.51.100.200",
+              "match": {
+                "outlet": "cedar-cont",
+                "prefix": "198.51.100.200/32",
+                "published": 3
+              },
+              "revision": 3
+            }
+          }
+        },
+        {
+          "id": "tail.new-ticket-dead-after-second-restart",
+          "desc": "第二次重启后新读票同样 404 ticket（读票不跨进程，回执跨重启）",
+          "passed": true,
+          "detail": {
+            "status": 404,
+            "body": {
+              "code": "ticket",
+              "message": "找不到读票，可能已经释放或进程已重启。"
+            }
+          }
+        }
+      ],
+      "triage": [
+        {
+          "label": "original",
+          "volume": "/workspace/evidence/handoff-runs/20261210-111657/scenes/tail/original",
+          "expected_classification": "incomplete-tail-recoverable",
+          "actual_classification": "incomplete-tail-recoverable",
+          "classification_match": true,
+          "inspector_exit": 0,
+          "elapsed_seconds": 0.037,
+          "inventory_unchanged": true,
+          "zero_original_writes": true,
+          "wal": {
+            "bytes": 472,
+            "verified_frames": 2,
+            "last_revision": 2,
+            "consumed_bytes": 466,
+            "trailing_bytes": 6,
+            "frames": [
+              {
+                "revision": 1,
+                "offset": 0,
+                "size": 330,
+                "crc_ok": true
+              },
+              {
+                "revision": 2,
+                "offset": 350,
+                "size": 96,
+                "crc_ok": true
+              }
+            ],
+            "status": "incomplete-tail",
+            "damage": null,
+            "partial": {
+              "offset": 466,
+              "available_tail": 6,
+              "tail_hex_prefix": "434657310000"
+            }
+          },
+          "owner": {
+            "lock_file": true,
+            "flock": "free-acquired-and-released",
+            "holders": []
+          },
+          "manifest": {
+            "ok": true,
+            "identity": "887c88230b2c444da46c5f01644ee121",
+            "generation": 0,
+            "through": 0
+          },
+          "segments": []
+        }
+      ],
+      "artifacts": [
+        "triage/tail-original.inspect.json",
+        "scenes/tail/recovery-copy/",
+        "checks/tail-*.json"
+      ],
+      "headline": "尾 6 字节被隔离副本清理且 discarded=6；seed/drop 回执跨恢复保留；新发布 rev3+点查+二启一致；旧票 404。"
+    },
+    {
+      "id": "walbad",
+      "title": "现场二A：不同副本里的完整坏帧（坏校验码）",
+      "checks": [
+        {
+          "id": "walbad.healthy-chain",
+          "desc": "完好链：代次 1 样例 + 代次 2 /26 walnut",
+          "passed": true,
+          "detail": {
+            "r1": {
+              "count": 6,
+              "digest": "c767f89f4b1f1feb187e1bdafd8191ab85d387918e7055ffb38fecad31ae8fc9",
+              "repeated": false,
+              "request": "wb-seed-r1210111657",
+              "revision": 1
+            },
+            "r2": {
+              "count": 1,
+              "digest": "fe8e683ab2cb4add5d7d39671ab9ce7a1c8de163c5b48147b3a4c2b07acec68b",
+              "repeated": false,
+              "request": "wb-two-r1210111657",
+              "revision": 2
+            }
+          }
+        },
+        {
+          "id": "walbad.bad-frame-injected",
+          "desc": "完整坏帧已注入（头/长度/代次合法，校验码不符）",
+          "passed": true,
+          "detail": {}
+        },
+        {
+          "id": "walbad.triage-bad-original-class",
+          "desc": "bad-original 只读判定为 wal-complete-bad-frame",
+          "passed": true,
+          "detail": {
+            "actual": "wal-complete-bad-frame",
+            "damage": "invalid journal checksum at revision 3"
+          }
+        },
+        {
+          "id": "walbad.triage-bad-original-zero-write",
+          "desc": "bad-original 判定阶段原卷写入次数为 0（哈希不变+检查器零写审计）",
+          "passed": true,
+          "detail": {
+            "elapsed_seconds": 0.034,
+            "writable_opens": [],
+            "mutation_events": [],
+            "changed": []
+          }
+        },
+        {
+          "id": "walbad.triage-copy-1-class",
+          "desc": "copy-1 只读判定为 wal-complete-bad-frame",
+          "passed": true,
+          "detail": {
+            "actual": "wal-complete-bad-frame",
+            "damage": "invalid journal checksum at revision 3"
+          }
+        },
+        {
+          "id": "walbad.triage-copy-1-zero-write",
+          "desc": "copy-1 判定阶段原卷写入次数为 0（哈希不变+检查器零写审计）",
+          "passed": true,
+          "detail": {
+            "elapsed_seconds": 0.041,
+            "writable_opens": [],
+            "mutation_events": [],
+            "changed": []
+          }
+        },
+        {
+          "id": "walbad.triage-copy-2-class",
+          "desc": "copy-2 只读判定为 wal-complete-bad-frame",
+          "passed": true,
+          "detail": {
+            "actual": "wal-complete-bad-frame",
+            "damage": "invalid journal checksum at revision 3"
+          }
+        },
+        {
+          "id": "walbad.triage-copy-2-zero-write",
+          "desc": "copy-2 判定阶段原卷写入次数为 0（哈希不变+检查器零写审计）",
+          "passed": true,
+          "detail": {
+            "elapsed_seconds": 0.04,
+            "writable_opens": [],
+            "mutation_events": [],
+            "changed": []
+          }
+        },
+        {
+          "id": "walbad.copies-agree",
+          "desc": "原卷与两个不同副本给出同一坏帧签名（偏移/代次/错误/哈希）",
+          "passed": true,
+          "detail": {
+            "signatures": {
+              "bad-original": {
+                "damage_offset": 475,
+                "bad_revision": 3,
+                "damage": "invalid journal checksum at revision 3",
+                "wal_sha256": "b53384fe75e221345c300975deec14b910869d6374f9d4f6e98195ad42fb64b3"
+              },
+              "copy-1": {
+                "damage_offset": 475,
+                "bad_revision": 3,
+                "damage": "invalid journal checksum at revision 3",
+                "wal_sha256": "b53384fe75e221345c300975deec14b910869d6374f9d4f6e98195ad42fb64b3"
+              },
+              "copy-2": {
+                "damage_offset": 475,
+                "bad_revision": 3,
+                "damage": "invalid journal checksum at revision 3",
+                "wal_sha256": "b53384fe75e221345c300975deec14b910869d6374f9d4f6e98195ad42fb64b3"
+              }
+            }
+          }
+        },
+        {
+          "id": "walbad.walbad-start.rc",
+          "desc": "walbad-start 拒启退出码=2",
+          "passed": true,
+          "detail": {
+            "returncode": 2,
+            "stderr_tail": "卷启动失败：invalid journal checksum at revision 3\n"
+          }
+        },
+        {
+          "id": "walbad.walbad-start.banner-absent",
+          "desc": "walbad-start 未打印服务横幅",
+          "passed": true,
+          "detail": {
+            "stdout": ""
+          }
+        },
+        {
+          "id": "walbad.walbad-start.stderr:卷启动失败",
+          "desc": "walbad-start stderr 含 '卷启动失败'",
+          "passed": true,
+          "detail": {
+            "stderr_tail": "卷启动失败：invalid journal checksum at revision 3\n"
+          }
+        },
+        {
+          "id": "walbad.walbad-start.stderr:invalid jour",
+          "desc": "walbad-start stderr 含 'invalid journal checksum at revision 3'",
+          "passed": true,
+          "detail": {
+            "stderr_tail": "卷启动失败：invalid journal checksum at revision 3\n"
+          }
+        },
+        {
+          "id": "walbad.walbad-start.files-untouched",
+          "desc": "walbad-start 拒启前后卷清单/哈希不变",
+          "passed": true,
+          "detail": {
+            "changed": []
+          }
+        },
+        {
+          "id": "walbad.good-chain-continues",
+          "desc": "最后完好链副本可启动：代次 2、两回执在、/26 与 /25 命中正确",
+          "passed": true,
+          "detail": {
+            "state_restart": {
+              "discarded_bytes": 0,
+              "elapsed_ms": 0.739,
+              "orphan_runs": 0,
+              "replayed": 2,
+              "revision": 2
+            },
+            "probes": [
+              {
+                "address": "198.51.100.193",
+                "match": {
+                  "outlet": "walnut",
+                  "prefix": "198.51.100.192/26",
+                  "published": 2
+                },
+                "revision": 2
+              },
+              {
+                "address": "198.51.100.129",
+                "match": {
+                  "outlet": "flint",
+                  "prefix": "198.51.100.128/25",
+                  "published": 1
+                },
+                "revision": 2
+              }
+            ]
+          }
+        }
+      ],
+      "triage": [
+        {
+          "label": "bad-original",
+          "volume": "/workspace/evidence/handoff-runs/20261210-111657/scenes/walbad/bad-original",
+          "expected_classification": "wal-complete-bad-frame",
+          "actual_classification": "wal-complete-bad-frame",
+          "classification_match": true,
+          "inspector_exit": 3,
+          "elapsed_seconds": 0.034,
+          "inventory_unchanged": true,
+          "zero_original_writes": true,
+          "wal": {
+            "bytes": 526,
+            "verified_frames": 2,
+            "last_revision": 2,
+            "consumed_bytes": 475,
+            "trailing_bytes": 0,
+            "frames": [
+              {
+                "revision": 1,
+                "offset": 0,
+                "size": 333,
+                "crc_ok": true
+              },
+              {
+                "revision": 2,
+                "offset": 353,
+                "size": 102,
+                "crc_ok": true
+              },
+              {
+                "revision": 3,
+                "offset": 475,
+                "size": 31,
+                "crc_ok": false,
+                "expected_crc": 1125710965,
+                "actual_crc": 3830118653
+              }
+            ],
+            "status": "wal-complete-bad-frame",
+            "damage": "invalid journal checksum at revision 3",
+            "damage_offset": 475,
+            "bad_revision": 3
+          },
+          "owner": {
+            "lock_file": true,
+            "flock": "free-acquired-and-released",
+            "holders": []
+          },
+          "manifest": {
+            "ok": true,
+            "identity": "48c0fff97299464389b6a4da979db075",
+            "generation": 0,
+            "through": 0
+          },
+          "segments": []
+        },
+        {
+          "label": "copy-1",
+          "volume": "/workspace/evidence/handoff-runs/20261210-111657/scenes/walbad/copies/copy-1",
+          "expected_classification": "wal-complete-bad-frame",
+          "actual_classification": "wal-complete-bad-frame",
+          "classification_match": true,
+          "inspector_exit": 3,
+          "elapsed_seconds": 0.041,
+          "inventory_unchanged": true,
+          "zero_original_writes": true,
+          "wal": {
+            "bytes": 526,
+            "verified_frames": 2,
+            "last_revision": 2,
+            "consumed_bytes": 475,
+            "trailing_bytes": 0,
+            "frames": [
+              {
+                "revision": 1,
+                "offset": 0,
+                "size": 333,
+                "crc_ok": true
+              },
+              {
+                "revision": 2,
+                "offset": 353,
+                "size": 102,
+                "crc_ok": true
+              },
+              {
+                "revision": 3,
+                "offset": 475,
+                "size": 31,
+                "crc_ok": false,
+                "expected_crc": 1125710965,
+                "actual_crc": 3830118653
+              }
+            ],
+            "status": "wal-complete-bad-frame",
+            "damage": "invalid journal checksum at revision 3",
+            "damage_offset": 475,
+            "bad_revision": 3
+          },
+          "owner": {
+            "lock_file": true,
+            "flock": "free-acquired-and-released",
+            "holders": []
+          },
+          "manifest": {
+            "ok": true,
+            "identity": "48c0fff97299464389b6a4da979db075",
+            "generation": 0,
+            "through": 0
+          },
+          "segments": []
+        },
+        {
+          "label": "copy-2",
+          "volume": "/workspace/evidence/handoff-runs/20261210-111657/scenes/walbad/copies/copy-2",
+          "expected_classification": "wal-complete-bad-frame",
+          "actual_classification": "wal-complete-bad-frame",
+          "classification_match": true,
+          "inspector_exit": 3,
+          "elapsed_seconds": 0.04,
+          "inventory_unchanged": true,
+          "zero_original_writes": true,
+          "wal": {
+            "bytes": 526,
+            "verified_frames": 2,
+            "last_revision": 2,
+            "consumed_bytes": 475,
+            "trailing_bytes": 0,
+            "frames": [
+              {
+                "revision": 1,
+                "offset": 0,
+                "size": 333,
+                "crc_ok": true
+              },
+              {
+                "revision": 2,
+                "offset": 353,
+                "size": 102,
+                "crc_ok": true
+              },
+              {
+                "revision": 3,
+                "offset": 475,
+                "size": 31,
+                "crc_ok": false,
+                "expected_crc": 1125710965,
+                "actual_crc": 3830118653
+              }
+            ],
+            "status": "wal-complete-bad-frame",
+            "damage": "invalid journal checksum at revision 3",
+            "damage_offset": 475,
+            "bad_revision": 3
+          },
+          "owner": {
+            "lock_file": true,
+            "flock": "free-acquired-and-released",
+            "holders": []
+          },
+          "manifest": {
+            "ok": true,
+            "identity": "48c0fff97299464389b6a4da979db075",
+            "generation": 0,
+            "through": 0
+          },
+          "segments": []
+        }
+      ],
+      "artifacts": [
+        "triage/walbad-bad-original.inspect.json",
+        "triage/walbad-copy-1.inspect.json",
+        "triage/walbad-copy-2.inspect.json",
+        "logs/walbad-start.reject.stderr.log",
+        "checks/walbad-*.json"
+      ],
+      "headline": "原卷与两副本同签名坏帧（rev3 checksum）；拒启 rc=2 且文件不变；完好链副本 rev2 正常。"
+    },
+    {
+      "id": "boundary",
+      "title": "现场二B：已刷边界不完整或边界代次缺口",
+      "checks": [
+        {
+          "id": "boundary.checkpoint-installed",
+          "desc": "刷段安装边界 through=1 且产生一个段",
+          "passed": true,
+          "detail": {
+            "job": {
+              "action": "checkpoint",
+              "changed": true,
+              "elapsed_ms": 6.897,
+              "job": "d2f5209fbf7c444fd8",
+              "removed": 0,
+              "state": "done",
+              "through": 1
+            }
+          }
+        },
+        {
+          "id": "boundary.post-checkpoint-publish",
+          "desc": "刷段后发布代次 2 留在活动层",
+          "passed": true,
+          "detail": {
+            "receipt": {
+              "count": 1,
+              "digest": "1687e3aacbef0f3ae67c03e7179b0fd365e9d536d19b9abc71ba2ce77f17dbc4",
+              "repeated": false,
+              "request": "bd-after-r1210111657",
+              "revision": 2
+            },
+            "state_through": 1
+          }
+        },
+        {
+          "id": "boundary.one-segment-present",
+          "desc": "清单引用的有序段文件存在",
+          "passed": true,
+          "detail": {
+            "segments": [
+              "layer-e75931f7785a4466ae1663fe78b2355f.run"
+            ]
+          }
+        },
+        {
+          "id": "boundary.triage-segment-class",
+          "desc": "segment 只读判定为 flushed-boundary-damage",
+          "passed": true,
+          "detail": {
+            "actual": "flushed-boundary-damage",
+            "damage": true
+          }
+        },
+        {
+          "id": "boundary.triage-segment-zero-write",
+          "desc": "segment 判定阶段原卷写入次数为 0（哈希不变+检查器零写审计）",
+          "passed": true,
+          "detail": {
+            "elapsed_seconds": 0.034,
+            "writable_opens": [],
+            "mutation_events": [],
+            "changed": []
+          }
+        },
+        {
+          "id": "boundary.segment-triage-error",
+          "desc": "检查器定位段校验失败并给出产品同款错误",
+          "passed": true,
+          "detail": {
+            "segment": {
+              "name": "layer-e75931f7785a4466ae1663fe78b2355f.run",
+              "through": 1,
+              "ok": false,
+              "bytes": 115,
+              "error": "layer could not be verified: layer-e75931f7785a4466ae1663fe78b2355f.run"
+            }
+          }
+        },
+        {
+          "id": "boundary.boundary-segment-start.rc",
+          "desc": "boundary-segment-start 拒启退出码=2",
+          "passed": true,
+          "detail": {
+            "returncode": 2,
+            "stderr_tail": "卷启动失败：layer could not be verified: layer-e75931f7785a4466ae1663fe78b2355f.run\n"
+          }
+        },
+        {
+          "id": "boundary.boundary-segment-start.banner-absent",
+          "desc": "boundary-segment-start 未打印服务横幅",
+          "passed": true,
+          "detail": {
+            "stdout": ""
+          }
+        },
+        {
+          "id": "boundary.boundary-segment-start.stderr:卷启动失败",
+          "desc": "boundary-segment-start stderr 含 '卷启动失败'",
+          "passed": true,
+          "detail": {
+            "stderr_tail": "卷启动失败：layer could not be verified: layer-e75931f7785a4466ae1663fe78b2355f.run\n"
+          }
+        },
+        {
+          "id": "boundary.boundary-segment-start.stderr:layer could ",
+          "desc": "boundary-segment-start stderr 含 'layer could not be verified'",
+          "passed": true,
+          "detail": {
+            "stderr_tail": "卷启动失败：layer could not be verified: layer-e75931f7785a4466ae1663fe78b2355f.run\n"
+          }
+        },
+        {
+          "id": "boundary.boundary-segment-start.stderr:layer-e75931",
+          "desc": "boundary-segment-start stderr 含 'layer-e75931f7785a4466ae1663fe78b2355f.run'",
+          "passed": true,
+          "detail": {
+            "stderr_tail": "卷启动失败：layer could not be verified: layer-e75931f7785a4466ae1663fe78b2355f.run\n"
+          }
+        },
+        {
+          "id": "boundary.boundary-segment-start.files-untouched",
+          "desc": "boundary-segment-start 拒启前后卷清单/哈希不变",
+          "passed": true,
+          "detail": {
+            "changed": []
+          }
+        },
+        {
+          "id": "boundary.triage-gap-class",
+          "desc": "gap 只读判定为 flushed-boundary-gap",
+          "passed": true,
+          "detail": {
+            "actual": "flushed-boundary-gap",
+            "damage": false
+          }
+        },
+        {
+          "id": "boundary.triage-gap-zero-write",
+          "desc": "gap 判定阶段原卷写入次数为 0（哈希不变+检查器零写审计）",
+          "passed": true,
+          "detail": {
+            "elapsed_seconds": 0.057,
+            "writable_opens": [],
+            "mutation_events": [],
+            "changed": []
+          }
+        },
+        {
+          "id": "boundary.gap-triage",
+          "desc": "检查器判定清单边界高于日志完整链",
+          "passed": true,
+          "detail": {
+            "report": {
+              "tool": "examples/inspect_volume.py",
+              "volume": "/workspace/evidence/handoff-runs/20261210-111657/scenes/boundary/gap-original",
+              "checked_at_utc": "2026-12-10T11:16:59Z",
+              "files": [
+                {
+                  "name": "cedar.lock",
+                  "size": 0
+                },
+                {
+                  "name": "cedar.manifest",
+                  "size": 318
+                },
+                {
+                  "name": "cedar.wal",
+                  "size": 23
+                },
+                {
+                  "name": "layer-e75931f7785a4466ae1663fe78b2355f.run",
+                  "size": 230
+                }
+              ],
+              "classification": "flushed-boundary-gap",
+              "first_step": "第一步：停止启动尝试并封存（清单已刷边界代次高于日志完整链）；核对是否拿错副本或被截断；从边界一致的完好副本恢复后再接单。",
+              "owner": {
+                "lock_file": true,
+                "flock": "free-acquired-and-released",
+                "holders": []
+              },
+              "wal": {
+                "bytes": 23,
+                "verified_frames": 0,
+                "last_revision": 0,
+                "consumed_bytes": 0,
+                "trailing_bytes": 23,
+                "frames": [],
+                "status": "incomplete-tail",
+                "damage": null,
+                "partial": {
+                  "offset": 0,
+                  "header_size": 20,
+                  "declared_body": 333,
+                  "available_body": 3,
+                  "tail_hex_prefix": "434657310000014d0000000000000001"
+                }
+              },
+              "manifest": {
+                "ok": true,
+                "identity": "5d5f2235ac254d248ef20d2ebc1da4e7",
+                "generation": 1,
+                "through": 1,
+                "runs": [
+                  {
+                    "name": "layer-e75931f7785a4466ae1663fe78b2355f.run",
+                    "digest": "689df7ea1ab01d4dd041fb323b7c1a990a09dcc96415c2b7a886114ddc3ecf44",
+                    "through": 1
+                  }
+                ]
+              },
+              "segments": [
+                {
+                  "name": "layer-e75931f7785a4466ae1663fe78b2355f.run",
+                  "through": 1,
+                  "ok": true,
+                  "bytes": 230,
+                  "entries": 6
+                }
+              ],
+              "file_classification": "flushed-boundary-gap",
+              "read_only_audit": {
+                "open_events": 5,
+                "writable_open_events": [],
+                "mutation_events": [],
+                "zero_volume_writes": true
+              },
+              "elapsed_ms": 1.16
+            }
+          }
+        },
+        {
+          "id": "boundary.boundary-gap-start.rc",
+          "desc": "boundary-gap-start 拒启退出码=2",
+          "passed": true,
+          "detail": {
+            "returncode": 2,
+            "stderr_tail": "卷启动失败：journal ended before installed boundary\n"
+          }
+        },
+        {
+          "id": "boundary.boundary-gap-start.banner-absent",
+          "desc": "boundary-gap-start 未打印服务横幅",
+          "passed": true,
+          "detail": {
+            "stdout": ""
+          }
+        },
+        {
+          "id": "boundary.boundary-gap-start.stderr:卷启动失败",
+          "desc": "boundary-gap-start stderr 含 '卷启动失败'",
+          "passed": true,
+          "detail": {
+            "stderr_tail": "卷启动失败：journal ended before installed boundary\n"
+          }
+        },
+        {
+          "id": "boundary.boundary-gap-start.stderr:journal ende",
+          "desc": "boundary-gap-start stderr 含 'journal ended before installed boundary'",
+          "passed": true,
+          "detail": {
+            "stderr_tail": "卷启动失败：journal ended before installed boundary\n"
+          }
+        },
+        {
+          "id": "boundary.boundary-gap-start.files-untouched",
+          "desc": "boundary-gap-start 拒启前后卷清单/哈希不变",
+          "passed": true,
+          "detail": {
+            "changed": []
+          }
+        },
+        {
+          "id": "boundary.boundary-good-continues",
+          "desc": "边界一致的完好副本可接单：代次 2、活动层 /32 命中",
+          "passed": true,
+          "detail": {
+            "state_restart": {
+              "discarded_bytes": 0,
+              "elapsed_ms": 1.603,
+              "orphan_runs": 0,
+              "replayed": 1,
+              "revision": 2
+            },
+            "probe": {
+              "address": "198.51.100.200",
+              "match": {
+                "outlet": "boundary-relay",
+                "prefix": "198.51.100.200/32",
+                "published": 2
+              },
+              "revision": 2
+            }
+          }
+        }
+      ],
+      "triage": [
+        {
+          "label": "segment",
+          "volume": "/workspace/evidence/handoff-runs/20261210-111657/scenes/boundary/original",
+          "expected_classification": "flushed-boundary-damage",
+          "actual_classification": "flushed-boundary-damage",
+          "classification_match": true,
+          "inspector_exit": 3,
+          "elapsed_seconds": 0.034,
+          "inventory_unchanged": true,
+          "zero_original_writes": true,
+          "wal": {
+            "bytes": 485,
+            "verified_frames": 2,
+            "last_revision": 2,
+            "consumed_bytes": 485,
+            "trailing_bytes": 0,
+            "frames": [
+              {
+                "revision": 1,
+                "offset": 0,
+                "size": 333,
+                "crc_ok": true
+              },
+              {
+                "revision": 2,
+                "offset": 353,
+                "size": 112,
+                "crc_ok": true
+              }
+            ],
+            "status": "ok",
+            "damage": null
+          },
+          "owner": {
+            "lock_file": true,
+            "flock": "free-acquired-and-released",
+            "holders": []
+          },
+          "manifest": {
+            "ok": true,
+            "identity": "5d5f2235ac254d248ef20d2ebc1da4e7",
+            "generation": 1,
+            "through": 1
+          },
+          "segments": [
+            {
+              "name": "layer-e75931f7785a4466ae1663fe78b2355f.run",
+              "through": 1,
+              "ok": false,
+              "bytes": 115,
+              "error": "layer could not be verified: layer-e75931f7785a4466ae1663fe78b2355f.run"
+            }
+          ]
+        },
+        {
+          "label": "gap",
+          "volume": "/workspace/evidence/handoff-runs/20261210-111657/scenes/boundary/gap-original",
+          "expected_classification": "flushed-boundary-gap",
+          "actual_classification": "flushed-boundary-gap",
+          "classification_match": true,
+          "inspector_exit": 3,
+          "elapsed_seconds": 0.057,
+          "inventory_unchanged": true,
+          "zero_original_writes": true,
+          "wal": {
+            "bytes": 23,
+            "verified_frames": 0,
+            "last_revision": 0,
+            "consumed_bytes": 0,
+            "trailing_bytes": 23,
+            "frames": [],
+            "status": "incomplete-tail",
+            "damage": null,
+            "partial": {
+              "offset": 0,
+              "header_size": 20,
+              "declared_body": 333,
+              "available_body": 3,
+              "tail_hex_prefix": "434657310000014d0000000000000001"
+            }
+          },
+          "owner": {
+            "lock_file": true,
+            "flock": "free-acquired-and-released",
+            "holders": []
+          },
+          "manifest": {
+            "ok": true,
+            "identity": "5d5f2235ac254d248ef20d2ebc1da4e7",
+            "generation": 1,
+            "through": 1
+          },
+          "segments": [
+            {
+              "name": "layer-e75931f7785a4466ae1663fe78b2355f.run",
+              "through": 1,
+              "ok": true,
+              "bytes": 230,
+              "entries": 6
+            }
+          ]
+        }
+      ],
+      "artifacts": [
+        "triage/boundary-segment.inspect.json",
+        "logs/boundary-segment-start.reject.stderr.log",
+        "triage/boundary-gap.inspect.json",
+        "logs/boundary-gap-start.reject.stderr.log",
+        "checks/boundary-*.json"
+      ],
+      "headline": "截断段→layer 校验拒启；边界缺口→journal ended before installed boundary 拒启；完好副本 rev2 正常。"
+    },
+    {
+      "id": "owner",
+      "title": "现场三：另一进程仍持有原卷（端口可换、独占不消失）",
+      "checks": [
+        {
+          "id": "owner.holder-serving-rev1",
+          "desc": "原持有者正常接单：代次 1、writable",
+          "passed": true,
+          "detail": {
+            "state": {
+              "active": 6,
+              "generation": 0,
+              "layers": [],
+              "pins": 1,
+              "receipts": 1,
+              "restart": {
+                "discarded_bytes": 0,
+                "elapsed_ms": 4.691,
+                "orphan_runs": 0,
+                "replayed": 0,
+                "revision": 0
+              },
+              "revision": 1,
+              "through": 0,
+              "volume": "bf74bc0a5ac045cda701d49c6b957f5f",
+              "wal_bytes": 354,
+              "writable": true
+            }
+          }
+        },
+        {
+          "id": "owner.triage-live-class",
+          "desc": "live 只读判定为 live-owner-held",
+          "passed": true,
+          "detail": {
+            "actual": "live-owner-held",
+            "damage": false
+          }
+        },
+        {
+          "id": "owner.triage-live-zero-write",
+          "desc": "live 判定阶段原卷写入次数为 0（哈希不变+检查器零写审计）",
+          "passed": true,
+          "detail": {
+            "elapsed_seconds": 0.041,
+            "writable_opens": [],
+            "mutation_events": [],
+            "changed": []
+          }
+        },
+        {
+          "id": "owner.lock-holder-identified",
+          "desc": "/proc 只读扫描找到持有 cedar.lock 的进程",
+          "passed": true,
+          "detail": {
+            "holders": [
+              {
+                "pid": 4179,
+                "cmdline": "/usr/bin/python3 -m cedarfib --volume /workspace/evidence/handoff-runs/20261210-111657/scenes/owner/original --port 49689"
+              }
+            ],
+            "flock": "held"
+          }
+        },
+        {
+          "id": "owner.owner-second-port0.rc",
+          "desc": "owner-second-port0 拒启退出码=2",
+          "passed": true,
+          "detail": {
+            "returncode": 2,
+            "stderr_tail": "卷启动失败：[Errno 11] Resource temporarily unavailable\n"
+          }
+        },
+        {
+          "id": "owner.owner-second-port0.banner-absent",
+          "desc": "owner-second-port0 未打印服务横幅",
+          "passed": true,
+          "detail": {
+            "stdout": ""
+          }
+        },
+        {
+          "id": "owner.owner-second-port0.stderr:卷启动失败",
+          "desc": "owner-second-port0 stderr 含 '卷启动失败'",
+          "passed": true,
+          "detail": {
+            "stderr_tail": "卷启动失败：[Errno 11] Resource temporarily unavailable\n"
+          }
+        },
+        {
+          "id": "owner.owner-second-port0.stderr:Resource tem",
+          "desc": "owner-second-port0 stderr 含 'Resource temporarily unavailable'",
+          "passed": true,
+          "detail": {
+            "stderr_tail": "卷启动失败：[Errno 11] Resource temporarily unavailable\n"
+          }
+        },
+        {
+          "id": "owner.owner-second-port0.files-untouched",
+          "desc": "owner-second-port0 拒启前后卷清单/哈希不变",
+          "passed": true,
+          "detail": {
+            "changed": []
+          }
+        },
+        {
+          "id": "owner.owner-second-port-fixed.rc",
+          "desc": "owner-second-port-fixed 拒启退出码=2",
+          "passed": true,
+          "detail": {
+            "returncode": 2,
+            "stderr_tail": "卷启动失败：[Errno 11] Resource temporarily unavailable\n"
+          }
+        },
+        {
+          "id": "owner.owner-second-port-fixed.banner-absent",
+          "desc": "owner-second-port-fixed 未打印服务横幅",
+          "passed": true,
+          "detail": {
+            "stdout": ""
+          }
+        },
+        {
+          "id": "owner.owner-second-port-fixed.stderr:卷启动失败",
+          "desc": "owner-second-port-fixed stderr 含 '卷启动失败'",
+          "passed": true,
+          "detail": {
+            "stderr_tail": "卷启动失败：[Errno 11] Resource temporarily unavailable\n"
+          }
+        },
+        {
+          "id": "owner.owner-second-port-fixed.stderr:Resource tem",
+          "desc": "owner-second-port-fixed stderr 含 'Resource temporarily unavailable'",
+          "passed": true,
+          "detail": {
+            "stderr_tail": "卷启动失败：[Errno 11] Resource temporarily unavailable\n"
+          }
+        },
+        {
+          "id": "owner.owner-second-port-fixed.files-untouched",
+          "desc": "owner-second-port-fixed 拒启前后卷清单/哈希不变",
+          "passed": true,
+          "detail": {
+            "changed": []
+          }
+        },
+        {
+          "id": "owner.holder-unaffected",
+          "desc": "两次抢锁失败后原持有者仍返回 200 且代次不变",
+          "passed": true,
+          "detail": {}
+        },
+        {
+          "id": "owner.live-advances",
+          "desc": "持有者继续发布到代次 2：现行 amber，旧读票仍固定 flint",
+          "passed": true,
+          "detail": {
+            "receipt": {
+              "count": 1,
+              "digest": "d20f056ad539f5511d98a8a53795e169105abf0412655b07fe9ff76fd6c92f9b",
+              "repeated": false,
+              "request": "own-advance-r1210111657",
+              "revision": 2
+            },
+            "live": {
+              "address": "198.51.100.129",
+              "match": {
+                "outlet": "amber",
+                "prefix": "198.51.100.0/24",
+                "published": 1
+              },
+              "revision": 2
+            },
+            "ticket_view": {
+              "address": "198.51.100.129",
+              "match": {
+                "outlet": "flint",
+                "prefix": "198.51.100.128/25",
+                "published": 1
+              },
+              "revision": 1
+            }
+          }
+        },
+        {
+          "id": "owner.stale-evidence-rejected",
+          "desc": "用过期间证据里的 base=1 发布 → 409 stale 且带现行代次 2",
+          "passed": true,
+          "detail": {
+            "status": 409,
+            "body": {
+              "code": "stale",
+              "message": "基准代次已改变，请重新观察现行出口。",
+              "revision": 2
+            }
+          }
+        },
+        {
+          "id": "owner.fresh-base-continues",
+          "desc": "按新鲜 state 的 base=2 接续发布到代次 3 并点查命中",
+          "passed": true,
+          "detail": {
+            "publish": {
+              "count": 1,
+              "digest": "8ebb368898ec5b524df27021d792be45908d8b7196645b2056b8db3038c8e770",
+              "repeated": false,
+              "request": "own-continue-r1210111657",
+              "revision": 3
+            },
+            "probe": {
+              "address": "198.51.100.210",
+              "match": {
+                "outlet": "owner-relay",
+                "prefix": "198.51.100.210/32",
+                "published": 3
+              },
+              "revision": 3
+            }
+          }
+        },
+        {
+          "id": "owner.receipt-seed",
+          "desc": "活实例上发布回执 own-seed-r1210111657 仍可查（代次 1）",
+          "passed": true,
+          "detail": {
+            "receipt": {
+              "count": 6,
+              "digest": "4146ccc7f424af20a038aa0cffb3a773e1b1a8e5535c0b677cc6e28542945ec8",
+              "request": "own-seed-r1210111657",
+              "revision": 1
+            }
+          }
+        },
+        {
+          "id": "owner.receipt-advance",
+          "desc": "活实例上发布回执 own-advance-r1210111657 仍可查（代次 2）",
+          "passed": true,
+          "detail": {
+            "receipt": {
+              "count": 1,
+              "digest": "d20f056ad539f5511d98a8a53795e169105abf0412655b07fe9ff76fd6c92f9b",
+              "request": "own-advance-r1210111657",
+              "revision": 2
+            }
+          }
+        },
+        {
+          "id": "owner.receipt-continue",
+          "desc": "活实例上发布回执 own-continue-r1210111657 仍可查（代次 3）",
+          "passed": true,
+          "detail": {
+            "receipt": {
+              "count": 1,
+              "digest": "8ebb368898ec5b524df27021d792be45908d8b7196645b2056b8db3038c8e770",
+              "request": "own-continue-r1210111657",
+              "revision": 3
+            }
+          }
+        },
+        {
+          "id": "owner.graceful-stop-rc0",
+          "desc": "原持有者优雅退出 rc=0（flock 由内核释放）",
+          "passed": true,
+          "detail": {
+            "rc": 0
+          }
+        },
+        {
+          "id": "owner.same-volume-new-port",
+          "desc": "同卷换新端口启动成功：代次 3、重放 3、无清理",
+          "passed": true,
+          "detail": {
+            "state": {
+              "discarded_bytes": 0,
+              "elapsed_ms": 0.818,
+              "orphan_runs": 0,
+              "replayed": 3,
+              "revision": 3
+            },
+            "url": "http://127.0.0.1:49137"
+          }
+        },
+        {
+          "id": "owner.owner-old-ticket-dead",
+          "desc": "换班重启后原进程读票失效 404 ticket",
+          "passed": true,
+          "detail": {
+            "status": 404,
+            "body": {
+              "code": "ticket",
+              "message": "找不到读票，可能已经释放或进程已重启。"
+            }
+          }
+        },
+        {
+          "id": "owner.restart-receipt-1",
+          "desc": "换班重启后回执 own-seed-r1210111657 跨重启保留（代次 1）",
+          "passed": true,
+          "detail": {
+            "receipt": {
+              "count": 6,
+              "digest": "4146ccc7f424af20a038aa0cffb3a773e1b1a8e5535c0b677cc6e28542945ec8",
+              "request": "own-seed-r1210111657",
+              "revision": 1
+            }
+          }
+        },
+        {
+          "id": "owner.restart-receipt-2",
+          "desc": "换班重启后回执 own-advance-r1210111657 跨重启保留（代次 2）",
+          "passed": true,
+          "detail": {
+            "receipt": {
+              "count": 1,
+              "digest": "d20f056ad539f5511d98a8a53795e169105abf0412655b07fe9ff76fd6c92f9b",
+              "request": "own-advance-r1210111657",
+              "revision": 2
+            }
+          }
+        },
+        {
+          "id": "owner.restart-receipt-3",
+          "desc": "换班重启后回执 own-continue-r1210111657 跨重启保留（代次 3）",
+          "passed": true,
+          "detail": {
+            "receipt": {
+              "count": 1,
+              "digest": "8ebb368898ec5b524df27021d792be45908d8b7196645b2056b8db3038c8e770",
+              "request": "own-continue-r1210111657",
+              "revision": 3
+            }
+          }
+        },
+        {
+          "id": "owner.owner-after-handover-probes",
+          "desc": "换班后点查：新 /32 owner-relay、锚点 amber、新票可用",
+          "passed": true,
+          "detail": {
+            "p210": {
+              "address": "198.51.100.210",
+              "match": {
+                "outlet": "owner-relay",
+                "prefix": "198.51.100.210/32",
+                "published": 3
+              },
+              "revision": 3
+            },
+            "pv4": {
+              "address": "198.51.100.129",
+              "match": {
+                "outlet": "amber",
+                "prefix": "198.51.100.0/24",
+                "published": 1
+              },
+              "revision": 3
+            },
+            "ticket_probe": {
+              "address": "198.51.100.210",
+              "match": {
+                "outlet": "owner-relay",
+                "prefix": "198.51.100.210/32",
+                "published": 3
+              },
+              "revision": 3
+            }
+          }
+        },
+        {
+          "id": "owner.triage-after-stop-class",
+          "desc": "after-stop 只读判定为 clean",
+          "passed": true,
+          "detail": {
+            "actual": "clean",
+            "damage": false
+          }
+        },
+        {
+          "id": "owner.triage-after-stop-zero-write",
+          "desc": "after-stop 判定阶段原卷写入次数为 0（哈希不变+检查器零写审计）",
+          "passed": true,
+          "detail": {
+            "elapsed_seconds": 0.041,
+            "writable_opens": [],
+            "mutation_events": [],
+            "changed": []
+          }
+        },
+        {
+          "id": "owner.after-stop-clean",
+          "desc": "所有进程退出后原卷只读判定 clean（可按流程接班启动）",
+          "passed": true,
+          "detail": {
+            "classification": "clean"
+          }
+        }
+      ],
+      "triage": [
+        {
+          "label": "live",
+          "volume": "/workspace/evidence/handoff-runs/20261210-111657/scenes/owner/original",
+          "expected_classification": "live-owner-held",
+          "actual_classification": "live-owner-held",
+          "classification_match": true,
+          "inspector_exit": 0,
+          "elapsed_seconds": 0.041,
+          "inventory_unchanged": true,
+          "zero_original_writes": true,
+          "wal": {
+            "bytes": 354,
+            "verified_frames": 1,
+            "last_revision": 1,
+            "consumed_bytes": 354,
+            "trailing_bytes": 0,
+            "frames": [
+              {
+                "revision": 1,
+                "offset": 0,
+                "size": 334,
+                "crc_ok": true
+              }
+            ],
+            "status": "ok",
+            "damage": null
+          },
+          "owner": {
+            "lock_file": true,
+            "flock": "held",
+            "holders": [
+              {
+                "pid": 4179,
+                "cmdline": "/usr/bin/python3 -m cedarfib --volume /workspace/evidence/handoff-runs/20261210-111657/scenes/owner/original --port 49689"
+              }
+            ]
+          },
+          "manifest": {
+            "ok": true,
+            "identity": "bf74bc0a5ac045cda701d49c6b957f5f",
+            "generation": 0,
+            "through": 0
+          },
+          "segments": []
+        },
+        {
+          "label": "after-stop",
+          "volume": "/workspace/evidence/handoff-runs/20261210-111657/scenes/owner/original",
+          "expected_classification": "clean",
+          "actual_classification": "clean",
+          "classification_match": true,
+          "inspector_exit": 0,
+          "elapsed_seconds": 0.041,
+          "inventory_unchanged": true,
+          "zero_original_writes": true,
+          "wal": {
+            "bytes": 610,
+            "verified_frames": 3,
+            "last_revision": 3,
+            "consumed_bytes": 610,
+            "trailing_bytes": 0,
+            "frames": [
+              {
+                "revision": 1,
+                "offset": 0,
+                "size": 334,
+                "crc_ok": true
+              },
+              {
+                "revision": 2,
+                "offset": 354,
+                "size": 103,
+                "crc_ok": true
+              },
+              {
+                "revision": 3,
+                "offset": 477,
+                "size": 113,
+                "crc_ok": true
+              }
+            ],
+            "status": "ok",
+            "damage": null
+          },
+          "owner": {
+            "lock_file": true,
+            "flock": "free-acquired-and-released",
+            "holders": []
+          },
+          "manifest": {
+            "ok": true,
+            "identity": "bf74bc0a5ac045cda701d49c6b957f5f",
+            "generation": 0,
+            "through": 0
+          },
+          "segments": []
+        }
+      ],
+      "artifacts": [
+        "triage/owner-live.inspect.json",
+        "logs/owner-second-port0.reject.stderr.log",
+        "logs/owner-second-port-fixed.reject.stderr.log",
+        "triage/owner-after-stop.inspect.json",
+        "checks/owner-*.json"
+      ],
+      "headline": "同卷换端口第二进程 rc=2（Errno 11）；持有者持续发布至 rev3；过期 base 得 409 stale；新鲜 base 接续并优雅换端口重启成功；旧票失效、回执保留。"
+    }
+  ]
+}

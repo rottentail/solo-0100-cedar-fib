@@ -1,0 +1,7 @@
+{
+  "frame_revision": 3,
+  "frame_total_bytes": 51,
+  "corrupted_byte_offset_in_file": 495,
+  "method": "append structurally complete frame then flip first body byte",
+  "good_wal_sha256_before": "6872f9b0101f5360a0ce789628b98a8c8e7dcac457933e39db7a6a755ce91314"
+}

@@ -1,0 +1,112 @@
+[11:16:57.985Z] === 杉径接班隔离复核开始 run=20261210-111657 tag=r1210111657 out=/workspace/evidence/handoff-runs/20261210-111657 ===
+[11:16:58.044Z] [start] tail-seed pid=4121 volume=/workspace/evidence/handoff-runs/20261210-111657/scenes/tail/original url=http://127.0.0.1:58751
+[11:16:58.049Z] [PASS] tail.seed-rev1 · 样例发布确认代次 1
+[11:16:58.051Z] [PASS] tail.old-ticket-flint · 崩溃前读票固定在 rev1 的 flint /25
+[11:16:58.054Z] [PASS] tail.rev2-withdraw-fallback-amber · 撤告 /25 后现行点查回退 /24 amber
+[11:16:58.055Z] [stop] tail-seed pid=4121 abrupt=True rc=-9
+[11:16:58.056Z] [PASS] tail.torn-tail-injected · 注入 6 字节不足一帧的尾（CFW1+半截长度）
+[11:16:58.102Z] [PASS] tail.triage-original-class · original 只读判定为 incomplete-tail-recoverable
+[11:16:58.102Z] [PASS] tail.triage-original-zero-write · original 判定阶段原卷写入次数为 0（哈希不变+检查器零写审计）
+[11:16:58.102Z] [triage] tail/original -> incomplete-tail-recoverable in 0.037s zero_write=True
+[11:16:58.102Z] [PASS] tail.triage-tail-bytes · 检查器报告尾部 6 字节、2 个完整校验帧
+[11:16:58.162Z] [start] tail-recovery pid=4128 volume=/workspace/evidence/handoff-runs/20261210-111657/scenes/tail/recovery-copy url=http://127.0.0.1:39601
+[11:16:58.164Z] [PASS] tail.recovery-trim · 隔离副本启动清理 6 字节并重放 2 帧，代次仍为 2
+[11:16:58.165Z] [PASS] tail.receipt-rev1-survives · 尾部清理后原回执 seed 仍在且内容一致
+[11:16:58.165Z] [PASS] tail.receipt-rev2-survives · 尾部清理后原回执 drop 仍在且代次 2
+[11:16:58.166Z] [PASS] tail.old-ticket-dead · 重启后崩溃前读票失效：404 ticket（与持久回执分开）
+[11:16:58.169Z] [PASS] tail.continue-publish · 以现行 base=2 做一次新发布，得到代次 3
+[11:16:58.170Z] [PASS] tail.continue-point-query · 点查新 /32 命中 cedar-cont 且发布代次正确；锚点仍 amber
+[11:16:58.172Z] [PASS] tail.new-ticket-works · 恢复后新建读票可固定新代次视图
+[11:16:58.351Z] [stop] tail-recovery pid=4128 abrupt=False rc=0
+[11:16:58.392Z] [start] tail-second-restart pid=4140 volume=/workspace/evidence/handoff-runs/20261210-111657/scenes/tail/recovery-copy url=http://127.0.0.1:35433
+[11:16:58.395Z] [PASS] tail.second-restart-revision · 再次启动后代次保持 3，本次无尾可清理
+[11:16:58.396Z] [PASS] tail.second-restart-receipt-and-probe · 二启后新回执仍在、点查出口不变
+[11:16:58.396Z] [PASS] tail.new-ticket-dead-after-second-restart · 第二次重启后新读票同样 404 ticket（读票不跨进程，回执跨重启）
+[11:16:58.572Z] [stop] tail-second-restart pid=4140 abrupt=False rc=0
+[11:16:58.632Z] [start] walbad-healthy-build pid=4146 volume=/workspace/evidence/handoff-runs/20261210-111657/scenes/walbad/healthy url=http://127.0.0.1:56017
+[11:16:58.636Z] [PASS] walbad.healthy-chain · 完好链：代次 1 样例 + 代次 2 /26 walnut
+[11:16:58.810Z] [stop] walbad-healthy-build pid=4146 abrupt=False rc=0
+[11:16:58.818Z] [PASS] walbad.bad-frame-injected · 完整坏帧已注入（头/长度/代次合法，校验码不符）
+[11:16:58.860Z] [PASS] walbad.triage-bad-original-class · bad-original 只读判定为 wal-complete-bad-frame
+[11:16:58.860Z] [PASS] walbad.triage-bad-original-zero-write · bad-original 判定阶段原卷写入次数为 0（哈希不变+检查器零写审计）
+[11:16:58.860Z] [triage] walbad/bad-original -> wal-complete-bad-frame in 0.034s zero_write=True
+[11:16:58.904Z] [PASS] walbad.triage-copy-1-class · copy-1 只读判定为 wal-complete-bad-frame
+[11:16:58.904Z] [PASS] walbad.triage-copy-1-zero-write · copy-1 判定阶段原卷写入次数为 0（哈希不变+检查器零写审计）
+[11:16:58.904Z] [triage] walbad/copy-1 -> wal-complete-bad-frame in 0.041s zero_write=True
+[11:16:58.950Z] [PASS] walbad.triage-copy-2-class · copy-2 只读判定为 wal-complete-bad-frame
+[11:16:58.950Z] [PASS] walbad.triage-copy-2-zero-write · copy-2 判定阶段原卷写入次数为 0（哈希不变+检查器零写审计）
+[11:16:58.950Z] [triage] walbad/copy-2 -> wal-complete-bad-frame in 0.04s zero_write=True
+[11:16:58.951Z] [PASS] walbad.copies-agree · 原卷与两个不同副本给出同一坏帧签名（偏移/代次/错误/哈希）
+[11:16:59.007Z] [PASS] walbad.walbad-start.rc · walbad-start 拒启退出码=2
+[11:16:59.007Z] [PASS] walbad.walbad-start.banner-absent · walbad-start 未打印服务横幅
+[11:16:59.007Z] [PASS] walbad.walbad-start.stderr:卷启动失败 · walbad-start stderr 含 '卷启动失败'
+[11:16:59.007Z] [PASS] walbad.walbad-start.stderr:invalid jour · walbad-start stderr 含 'invalid journal checksum at revision 3'
+[11:16:59.007Z] [PASS] walbad.walbad-start.files-untouched · walbad-start 拒启前后卷清单/哈希不变
+[11:16:59.061Z] [start] walbad-good-restart pid=4154 volume=/workspace/evidence/handoff-runs/20261210-111657/scenes/walbad/good-restart url=http://127.0.0.1:58923
+[11:16:59.066Z] [PASS] walbad.good-chain-continues · 最后完好链副本可启动：代次 2、两回执在、/26 与 /25 命中正确
+[11:16:59.234Z] [stop] walbad-good-restart pid=4154 abrupt=False rc=0
+[11:16:59.280Z] [start] boundary-build pid=4161 volume=/workspace/evidence/handoff-runs/20261210-111657/scenes/boundary/healthy url=http://127.0.0.1:54253
+[11:16:59.307Z] [PASS] boundary.checkpoint-installed · 刷段安装边界 through=1 且产生一个段
+[11:16:59.310Z] [PASS] boundary.post-checkpoint-publish · 刷段后发布代次 2 留在活动层
+[11:16:59.483Z] [stop] boundary-build pid=4161 abrupt=False rc=0
+[11:16:59.484Z] [PASS] boundary.one-segment-present · 清单引用的有序段文件存在
+[11:16:59.525Z] [PASS] boundary.triage-segment-class · segment 只读判定为 flushed-boundary-damage
+[11:16:59.525Z] [PASS] boundary.triage-segment-zero-write · segment 判定阶段原卷写入次数为 0（哈希不变+检查器零写审计）
+[11:16:59.525Z] [triage] boundary/segment -> flushed-boundary-damage in 0.034s zero_write=True
+[11:16:59.525Z] [PASS] boundary.segment-triage-error · 检查器定位段校验失败并给出产品同款错误
+[11:16:59.675Z] [PASS] boundary.boundary-segment-start.rc · boundary-segment-start 拒启退出码=2
+[11:16:59.675Z] [PASS] boundary.boundary-segment-start.banner-absent · boundary-segment-start 未打印服务横幅
+[11:16:59.675Z] [PASS] boundary.boundary-segment-start.stderr:卷启动失败 · boundary-segment-start stderr 含 '卷启动失败'
+[11:16:59.675Z] [PASS] boundary.boundary-segment-start.stderr:layer could  · boundary-segment-start stderr 含 'layer could not be verified'
+[11:16:59.675Z] [PASS] boundary.boundary-segment-start.stderr:layer-e75931 · boundary-segment-start stderr 含 'layer-e75931f7785a4466ae1663fe78b2355f.run'
+[11:16:59.675Z] [PASS] boundary.boundary-segment-start.files-untouched · boundary-segment-start 拒启前后卷清单/哈希不变
+[11:16:59.737Z] [PASS] boundary.triage-gap-class · gap 只读判定为 flushed-boundary-gap
+[11:16:59.737Z] [PASS] boundary.triage-gap-zero-write · gap 判定阶段原卷写入次数为 0（哈希不变+检查器零写审计）
+[11:16:59.737Z] [triage] boundary/gap -> flushed-boundary-gap in 0.057s zero_write=True
+[11:16:59.737Z] [PASS] boundary.gap-triage · 检查器判定清单边界高于日志完整链
+[11:16:59.795Z] [PASS] boundary.boundary-gap-start.rc · boundary-gap-start 拒启退出码=2
+[11:16:59.795Z] [PASS] boundary.boundary-gap-start.banner-absent · boundary-gap-start 未打印服务横幅
+[11:16:59.795Z] [PASS] boundary.boundary-gap-start.stderr:卷启动失败 · boundary-gap-start stderr 含 '卷启动失败'
+[11:16:59.795Z] [PASS] boundary.boundary-gap-start.stderr:journal ende · boundary-gap-start stderr 含 'journal ended before installed boundary'
+[11:16:59.795Z] [PASS] boundary.boundary-gap-start.files-untouched · boundary-gap-start 拒启前后卷清单/哈希不变
+[11:16:59.858Z] [start] boundary-good-restart pid=4174 volume=/workspace/evidence/handoff-runs/20261210-111657/scenes/boundary/good-restart url=http://127.0.0.1:34883
+[11:16:59.874Z] [PASS] boundary.boundary-good-continues · 边界一致的完好副本可接单：代次 2、活动层 /32 命中
+[11:17:00.039Z] [stop] boundary-good-restart pid=4174 abrupt=False rc=0
+[11:17:00.088Z] [start] owner-holder pid=4179 volume=/workspace/evidence/handoff-runs/20261210-111657/scenes/owner/original url=http://127.0.0.1:49689
+[11:17:00.095Z] [PASS] owner.holder-serving-rev1 · 原持有者正常接单：代次 1、writable
+[11:17:00.138Z] [PASS] owner.triage-live-class · live 只读判定为 live-owner-held
+[11:17:00.138Z] [PASS] owner.triage-live-zero-write · live 判定阶段原卷写入次数为 0（哈希不变+检查器零写审计）
+[11:17:00.138Z] [triage] owner/live -> live-owner-held in 0.041s zero_write=True
+[11:17:00.138Z] [PASS] owner.lock-holder-identified · /proc 只读扫描找到持有 cedar.lock 的进程
+[11:17:00.298Z] [PASS] owner.owner-second-port0.rc · owner-second-port0 拒启退出码=2
+[11:17:00.298Z] [PASS] owner.owner-second-port0.banner-absent · owner-second-port0 未打印服务横幅
+[11:17:00.298Z] [PASS] owner.owner-second-port0.stderr:卷启动失败 · owner-second-port0 stderr 含 '卷启动失败'
+[11:17:00.298Z] [PASS] owner.owner-second-port0.stderr:Resource tem · owner-second-port0 stderr 含 'Resource temporarily unavailable'
+[11:17:00.298Z] [PASS] owner.owner-second-port0.files-untouched · owner-second-port0 拒启前后卷清单/哈希不变
+[11:17:00.396Z] [PASS] owner.owner-second-port-fixed.rc · owner-second-port-fixed 拒启退出码=2
+[11:17:00.397Z] [PASS] owner.owner-second-port-fixed.banner-absent · owner-second-port-fixed 未打印服务横幅
+[11:17:00.397Z] [PASS] owner.owner-second-port-fixed.stderr:卷启动失败 · owner-second-port-fixed stderr 含 '卷启动失败'
+[11:17:00.397Z] [PASS] owner.owner-second-port-fixed.stderr:Resource tem · owner-second-port-fixed stderr 含 'Resource temporarily unavailable'
+[11:17:00.397Z] [PASS] owner.owner-second-port-fixed.files-untouched · owner-second-port-fixed 拒启前后卷清单/哈希不变
+[11:17:00.406Z] [PASS] owner.holder-unaffected · 两次抢锁失败后原持有者仍返回 200 且代次不变
+[11:17:00.417Z] [PASS] owner.live-advances · 持有者继续发布到代次 2：现行 amber，旧读票仍固定 flint
+[11:17:00.420Z] [PASS] owner.stale-evidence-rejected · 用过期间证据里的 base=1 发布 → 409 stale 且带现行代次 2
+[11:17:00.429Z] [PASS] owner.fresh-base-continues · 按新鲜 state 的 base=2 接续发布到代次 3 并点查命中
+[11:17:00.430Z] [PASS] owner.receipt-seed · 活实例上发布回执 own-seed-r1210111657 仍可查（代次 1）
+[11:17:00.431Z] [PASS] owner.receipt-advance · 活实例上发布回执 own-advance-r1210111657 仍可查（代次 2）
+[11:17:00.432Z] [PASS] owner.receipt-continue · 活实例上发布回执 own-continue-r1210111657 仍可查（代次 3）
+[11:17:00.601Z] [stop] owner-holder pid=4179 abrupt=False rc=0
+[11:17:00.601Z] [PASS] owner.graceful-stop-rc0 · 原持有者优雅退出 rc=0（flock 由内核释放）
+[11:17:00.662Z] [start] owner-handover-restart pid=4201 volume=/workspace/evidence/handoff-runs/20261210-111657/scenes/owner/original url=http://127.0.0.1:49137
+[11:17:00.664Z] [PASS] owner.same-volume-new-port · 同卷换新端口启动成功：代次 3、重放 3、无清理
+[11:17:00.665Z] [PASS] owner.owner-old-ticket-dead · 换班重启后原进程读票失效 404 ticket
+[11:17:00.665Z] [PASS] owner.restart-receipt-1 · 换班重启后回执 own-seed-r1210111657 跨重启保留（代次 1）
+[11:17:00.666Z] [PASS] owner.restart-receipt-2 · 换班重启后回执 own-advance-r1210111657 跨重启保留（代次 2）
+[11:17:00.666Z] [PASS] owner.restart-receipt-3 · 换班重启后回执 own-continue-r1210111657 跨重启保留（代次 3）
+[11:17:00.668Z] [PASS] owner.owner-after-handover-probes · 换班后点查：新 /32 owner-relay、锚点 amber、新票可用
+[11:17:00.844Z] [stop] owner-handover-restart pid=4201 abrupt=False rc=0
+[11:17:00.889Z] [PASS] owner.triage-after-stop-class · after-stop 只读判定为 clean
+[11:17:00.889Z] [PASS] owner.triage-after-stop-zero-write · after-stop 判定阶段原卷写入次数为 0（哈希不变+检查器零写审计）
+[11:17:00.889Z] [triage] owner/after-stop -> clean in 0.041s zero_write=True
+[11:17:00.889Z] [PASS] owner.after-stop-clean · 所有进程退出后原卷只读判定 clean（可按流程接班启动）
+[11:17:00.895Z] === 完成：84/84 检查通过；证据包 /workspace/evidence/handoff-runs/20261210-111657 ===

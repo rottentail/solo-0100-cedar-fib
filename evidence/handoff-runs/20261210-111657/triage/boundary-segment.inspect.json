@@ -1,0 +1,83 @@
+{
+  "tool": "examples/inspect_volume.py",
+  "volume": "/workspace/evidence/handoff-runs/20261210-111657/scenes/boundary/original",
+  "checked_at_utc": "2026-12-10T11:16:59Z",
+  "files": [
+    {
+      "name": "cedar.lock",
+      "size": 0
+    },
+    {
+      "name": "cedar.manifest",
+      "size": 318
+    },
+    {
+      "name": "cedar.wal",
+      "size": 485
+    },
+    {
+      "name": "layer-e75931f7785a4466ae1663fe78b2355f.run",
+      "size": 115
+    }
+  ],
+  "classification": "flushed-boundary-damage",
+  "first_step": "第一步：停止启动尝试并封存卷与副本（损坏在清单引用的已刷段）；保留 layer 文件名、摘要与拒启日志；从最后完好副本恢复，不要手工改清单。",
+  "owner": {
+    "lock_file": true,
+    "flock": "free-acquired-and-released",
+    "holders": []
+  },
+  "wal": {
+    "bytes": 485,
+    "verified_frames": 2,
+    "last_revision": 2,
+    "consumed_bytes": 485,
+    "trailing_bytes": 0,
+    "frames": [
+      {
+        "revision": 1,
+        "offset": 0,
+        "size": 333,
+        "crc_ok": true
+      },
+      {
+        "revision": 2,
+        "offset": 353,
+        "size": 112,
+        "crc_ok": true
+      }
+    ],
+    "status": "ok",
+    "damage": null
+  },
+  "manifest": {
+    "ok": true,
+    "identity": "5d5f2235ac254d248ef20d2ebc1da4e7",
+    "generation": 1,
+    "through": 1,
+    "runs": [
+      {
+        "name": "layer-e75931f7785a4466ae1663fe78b2355f.run",
+        "digest": "689df7ea1ab01d4dd041fb323b7c1a990a09dcc96415c2b7a886114ddc3ecf44",
+        "through": 1
+      }
+    ]
+  },
+  "segments": [
+    {
+      "name": "layer-e75931f7785a4466ae1663fe78b2355f.run",
+      "through": 1,
+      "ok": false,
+      "bytes": 115,
+      "error": "layer could not be verified: layer-e75931f7785a4466ae1663fe78b2355f.run"
+    }
+  ],
+  "file_classification": "flushed-boundary-damage",
+  "read_only_audit": {
+    "open_events": 5,
+    "writable_open_events": [],
+    "mutation_events": [],
+    "zero_volume_writes": true
+  },
+  "elapsed_ms": 0.95
+}

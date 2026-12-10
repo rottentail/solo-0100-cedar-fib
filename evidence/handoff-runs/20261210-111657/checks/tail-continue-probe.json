@@ -1,0 +1,27 @@
+{
+  "new": {
+    "address": "198.51.100.200",
+    "match": {
+      "outlet": "cedar-cont",
+      "prefix": "198.51.100.200/32",
+      "published": 3
+    },
+    "revision": 3
+  },
+  "anchor": {
+    "address": "198.51.100.129",
+    "match": {
+      "outlet": "amber",
+      "prefix": "198.51.100.0/24",
+      "published": 1
+    },
+    "revision": 3
+  },
+  "publish": {
+    "count": 1,
+    "digest": "0183c1b3719a1f14b97ad39de7f0c648613d125695e9fa6283b804dc7e855a00",
+    "repeated": false,
+    "request": "continue-r1210111657",
+    "revision": 3
+  }
+}

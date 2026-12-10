@@ -1,0 +1,9 @@
+{
+  "address": "198.51.100.129",
+  "match": {
+    "outlet": "flint",
+    "prefix": "198.51.100.128/25",
+    "published": 1
+  },
+  "revision": 1
+}

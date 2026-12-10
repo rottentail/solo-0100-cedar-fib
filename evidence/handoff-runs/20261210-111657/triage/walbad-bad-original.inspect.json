@@ -1,0 +1,75 @@
+{
+  "tool": "examples/inspect_volume.py",
+  "volume": "/workspace/evidence/handoff-runs/20261210-111657/scenes/walbad/bad-original",
+  "checked_at_utc": "2026-12-10T11:16:58Z",
+  "files": [
+    {
+      "name": "cedar.lock",
+      "size": 0
+    },
+    {
+      "name": "cedar.manifest",
+      "size": 177
+    },
+    {
+      "name": "cedar.wal",
+      "size": 526
+    }
+  ],
+  "classification": "wal-complete-bad-frame",
+  "first_step": "第一步：立即停止一切重启、截断和‘修一下’操作；原样封存该卷及所有副本，记录坏帧偏移/代次/校验；在隔离副本复现拒启并保留 stderr，转后续调查，从最后一条完好链恢复接单。",
+  "owner": {
+    "lock_file": true,
+    "flock": "free-acquired-and-released",
+    "holders": []
+  },
+  "wal": {
+    "bytes": 526,
+    "verified_frames": 2,
+    "last_revision": 2,
+    "consumed_bytes": 475,
+    "trailing_bytes": 0,
+    "frames": [
+      {
+        "revision": 1,
+        "offset": 0,
+        "size": 333,
+        "crc_ok": true
+      },
+      {
+        "revision": 2,
+        "offset": 353,
+        "size": 102,
+        "crc_ok": true
+      },
+      {
+        "revision": 3,
+        "offset": 475,
+        "size": 31,
+        "crc_ok": false,
+        "expected_crc": 1125710965,
+        "actual_crc": 3830118653
+      }
+    ],
+    "status": "wal-complete-bad-frame",
+    "damage": "invalid journal checksum at revision 3",
+    "damage_offset": 475,
+    "bad_revision": 3
+  },
+  "manifest": {
+    "ok": true,
+    "identity": "48c0fff97299464389b6a4da979db075",
+    "generation": 0,
+    "through": 0,
+    "runs": []
+  },
+  "segments": [],
+  "file_classification": "wal-complete-bad-frame",
+  "read_only_audit": {
+    "open_events": 4,
+    "writable_open_events": [],
+    "mutation_events": [],
+    "zero_volume_writes": true
+  },
+  "elapsed_ms": 0.8
+}
