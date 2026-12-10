@@ -1,4 +1,4 @@
-from . import comparison, exchange, forward
+from . import comparison, drill, exchange, forward
 from .errors import Fault
 from .prefix import address
 from .release import parse_release, valid_token
@@ -10,7 +10,8 @@ class Routes:
         self.readers = {"state": self.state, "receipt": self.receipt,
                         "probe": self.probe, "table": self.table, "job": self.job}
         self.writers = {"publish": self.publish, "pin": self.pin, "unpin": self.unpin,
-                        "compare": self.compare, "verify-table": self.verify, "maintain": self.maintain}
+                        "compare": self.compare, "drill": self.drill,
+                        "verify-table": self.verify, "maintain": self.maintain}
 
     def handle_operation(self, method, operation, data):
         fn = (self.readers if method == "GET" else self.writers).get(operation)
@@ -49,9 +50,14 @@ class Routes:
         return 200, forward.probe(self.volume.view(data.get("ticket")), ip)
 
     def compare(self, data):
-        values = comparison.parse_inputs(data)
+        values, disabled = comparison.parse_inputs(data)
         left, right = self.volume.pair(data["left"], data["right"])
-        return 200, comparison.compare(left, right, values)
+        return 200, comparison.compare(left, right, values, disabled)
+
+    def drill(self, data):
+        self.fields(data, "addresses", "disabled", optional=("ticket",))
+        values, disabled = drill.parse_inputs(data)
+        return 200, drill.run(self.volume.view(data.get("ticket")), values, disabled)
 
     def table(self, data):
         self.fields(data, optional=("ticket",))

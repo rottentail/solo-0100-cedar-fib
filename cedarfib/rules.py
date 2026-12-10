@@ -26,6 +26,10 @@ def read_edit(item):
     if not isinstance(item, dict) or set(item) != {"prefix", "outlet"}:
         raise Fault(422, "rule", "每条变更须有前缀和出口，撤告时用 null。")
     outlet = item["outlet"]
-    if outlet is not None and (not isinstance(outlet, str) or not OUTLET.fullmatch(outlet)):
+    if outlet is not None and not valid_outlet(outlet):
         raise Fault(422, "outlet", "出口须以小写字母开头，可带数字和短横线，最多 32 字符。")
     return Edit(parse_prefix(item["prefix"]), outlet)
+
+
+def valid_outlet(value):
+    return isinstance(value, str) and bool(OUTLET.fullmatch(value))

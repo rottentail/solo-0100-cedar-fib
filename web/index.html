@@ -11,7 +11,7 @@
 <body>
   <header class="mast">
     <div><span class="brand">杉径</span><span class="product">转发表</span></div>
-    <nav aria-label="工作区"><a href="#probe-zone">探查</a><a href="#publish-zone">发布</a><a href="#layer-zone">存储卷</a></nav>
+    <nav aria-label="工作区"><a href="#probe-zone">探查</a><a href="#drill-zone">停用演练</a><a href="#publish-zone">发布</a><a href="#layer-zone">存储卷</a></nav>
   </header>
   <main>
     <section class="headline">
@@ -28,6 +28,20 @@
         </form>
         <div id="match" class="match" aria-live="polite">等待探查</div>
         <div id="tickets" class="tickets" aria-label="固定读票"></div>
+      </section>
+      <section class="surface" id="drill-zone" aria-labelledby="drill-title">
+        <h2 id="drill-title">出口停用演练</h2>
+        <form id="drill-form">
+          <label for="drill-view">读取视图（可固定旧票，演练不改转发表）</label><select id="drill-view" class="views"></select>
+          <label for="drill-addresses">每行一个目的地址（最多 64 个）</label>
+          <textarea id="drill-addresses" rows="4" required spellcheck="false">198.51.100.200&#10;198.51.100.130&#10;2001:db8:0:1::1</textarea>
+          <label for="drill-disabled">本次停用出口（空格分隔，最多 8 个，留空表示不停用）</label>
+          <input id="drill-disabled" autocomplete="off" placeholder="flint">
+          <div class="controls"><button type="submit">开始演练</button></div>
+          <p class="hint">演练只在本次查询内跳过停用出口：给出平时命中、本次备选和被跳过的有效命中，不发布、不撤告、不产生回执。</p>
+        </form>
+        <p id="drill-result" role="status" class="result"></p>
+        <div class="scroll"><table><thead><tr><th>地址</th><th>演练解释</th></tr></thead><tbody id="drill-probes"></tbody></table></div>
       </section>
       <section class="surface publisher" id="publish-zone" aria-labelledby="publish-title">
         <h2 id="publish-title">发布前缀</h2>
@@ -46,6 +60,7 @@
         <form id="compare-form">
           <div class="pair"><div><label for="left">原视图</label><select id="left" class="views"></select></div><div><label for="right">目标视图</label><select id="right" class="views"></select></div></div>
           <label for="addresses">每行一个目的地址</label><textarea id="addresses" rows="3" required>198.51.100.129&#10;2001:db8:0:1::1</textarea>
+          <label for="compare-disabled">本次停用出口（留空则按普通对照，空格分隔，最多 8 个）</label><input id="compare-disabled" autocomplete="off" placeholder="flint">
           <button type="submit">对照探查</button>
         </form>
         <div class="scroll"><table><thead><tr><th>地址</th><th>原命中</th><th>目标命中</th><th>变化</th></tr></thead><tbody id="probes"></tbody></table></div>

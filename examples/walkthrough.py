@@ -96,6 +96,18 @@ class Workbench:
     def maintain(self, action):
         return self.wait(self.queue(action))
 
+    def drill(self, addresses, disabled, ticket=None):
+        body = {'addresses': addresses, 'disabled': disabled}
+        if ticket is not None:
+            body['ticket'] = ticket
+        return self.call('drill', body)
+
+    def compare(self, left, right, addresses, disabled=None):
+        body = {'left': left, 'right': right, 'addresses': addresses}
+        if disabled is not None:
+            body['disabled'] = disabled
+        return self.call('compare', body)
+
 
 def publish(bank):
     receipt = bank.seed()
@@ -234,7 +246,108 @@ def volume(bank):
     return {'second_owner_rejected': locked.returncode, 'state': state}
 
 
-WORKFLOWS = {fn.__name__: fn for fn in (publish, receipt, probe, pin, unpin, compare, handoff,
+def drill(bank):
+    # 双栈基线：/25 与 /26 都指向 flint，/24 指向 amber，外加两族默认路由和 IPv6 精确/聚合命中。
+    bank.publish(0, 'drill-seed',
+                 ('0.0.0.0/0', 'harbor'), ('198.51.100.0/24', 'amber'),
+                 ('198.51.100.128/25', 'flint'), ('198.51.100.192/26', 'flint'),
+                 ('2001:db8::/32', 'quartz'), ('2001:db8:0:1::/64', 'spruce'),
+                 ('2001:db8:0:1::1/128', 'flint'), ('::/0', 'dune'))
+    old = bank.pin()
+
+    def row(result, address):
+        return next(item for item in result['probes'] if item['address'] == address)
+
+    # flint 停用：200 同时被 /26 与 /25 两层更具体的 flint 命中，必须穿过两者回退到 amber。
+    through = bank.drill(['198.51.100.200'], ['flint'])
+    hit = row(through, '198.51.100.200')
+    assert hit['outcome'] == 'fallback'
+    assert hit['normal'] == {'prefix': '198.51.100.192/26', 'outlet': 'flint', 'published': 1}
+    assert hit['match'] == {'prefix': '198.51.100.0/24', 'outlet': 'amber', 'published': 1}
+    assert [item['prefix'] for item in hit['skipped']] == ['198.51.100.192/26', '198.51.100.128/25']
+    # /25 区间内但不在 /26 的地址，只穿过一层 flint。
+    other = row(bank.drill(['198.51.100.130'], ['flint']), '198.51.100.130')
+    assert other['normal']['prefix'] == '198.51.100.128/25'
+    assert [item['prefix'] for item in other['skipped']] == ['198.51.100.128/25']
+    # 没有停用出口时按普通最长前缀命中，结果为 normal。
+    plain = row(bank.drill(['198.51.100.200'], []), '198.51.100.200')
+    assert plain['outcome'] == 'normal' and plain['match'] == plain['normal'] and plain['skipped'] == []
+
+    # 再停用 amber：备选继续下沉到默认路由 harbor，跳过三段有效命中。
+    deeper = row(bank.drill(['198.51.100.200'], ['flint', 'amber']), '198.51.100.200')
+    assert deeper['match']['outlet'] == 'harbor'
+    assert [item['prefix'] for item in deeper['skipped']] == [
+        '198.51.100.192/26', '198.51.100.128/25', '198.51.100.0/24']
+
+    # 把 /24 与 IPv4 默认路由一并撤告：区分「有路但都停用」和「原本就无路」。
+    bank.publish(1, 'drill-drop', ('198.51.100.0/24', None), ('0.0.0.0/0', None))
+    exhausted = row(bank.drill(['198.51.100.200'], ['flint']), '198.51.100.200')
+    assert exhausted['outcome'] == 'exhausted' and exhausted['match'] is None
+    assert [item['prefix'] for item in exhausted['skipped']] == ['198.51.100.192/26', '198.51.100.128/25']
+    uncovered = row(bank.drill(['192.0.2.7'], ['flint']), '192.0.2.7')
+    assert uncovered['outcome'] == 'uncovered' and uncovered['normal'] is None and uncovered['skipped'] == []
+
+    # IPv6 /128 精确命中停用后回退到 /64；再停用 spruce 回退到 /32；全部停用为 exhausted。
+    v6 = row(bank.drill(['2001:db8:0:1::1'], ['flint']), '2001:db8:0:1::1')
+    assert v6['normal']['prefix'] == '2001:db8:0:1::1/128'
+    assert v6['match'] == {'prefix': '2001:db8:0:1::/64', 'outlet': 'spruce', 'published': 1}
+    v6_again = row(bank.drill(['2001:db8:0:1::9'], ['spruce']), '2001:db8:0:1::9')
+    assert v6_again['match']['outlet'] == 'quartz'
+    v6_dead = row(bank.drill(['2001:db8:0:1::9'], ['spruce', 'quartz', 'dune']), '2001:db8:0:1::9')
+    assert v6_dead['outcome'] == 'exhausted' and v6_dead['match'] is None
+
+    # 另一地址族：flint 是双族共用名，但只影响各自同族命中，互不串查。
+    cross = row(bank.drill(['198.51.100.200', '2001:db8:0:1::1'], ['flint']), '2001:db8:0:1::1')
+    assert cross['match']['outlet'] == 'spruce'
+
+    # 现行继续发布并维护：演练期间刷段、再发布，固定旧票（代次 1）的演练不随现行卷漂移。
+    bank.maintain('checkpoint')
+    bank.publish(2, 'drill-live', ('198.51.100.128/25', 'amber'), ('198.51.100.192/26', 'amber'))
+    bank.maintain('checkpoint')
+    legacy = bank.compare(old, None, ['198.51.100.200'], ['flint'])['probes'][0]
+    # 旧票仍按代次 1 解释：撤告尚未发生，跳过两个 flint 后回退到 amber。
+    assert legacy['left']['revision'] == 1 and legacy['left']['outcome'] == 'fallback'
+    assert legacy['left']['match']['outlet'] == 'amber'
+    # 现行代次把两个 flint 前缀改成 amber：停用 flint 不再影响命中，结果为 normal。
+    assert legacy['right']['revision'] == 3 and legacy['right']['outcome'] == 'normal'
+    assert legacy['right']['match']['outlet'] == 'amber'
+    assert legacy['change'] == 'coverage'
+    repeat = bank.compare(old, None, ['198.51.100.200'], ['flint'])['probes'][0]
+    assert repeat == legacy
+    pinned = bank.drill(['198.51.100.200'], ['flint'], ticket=old)['probes'][0]
+    assert pinned['outcome'] == 'fallback' and pinned['revision'] == 1 and pinned['match']['outlet'] == 'amber'
+    # 现行视图的演练与对照右侧一致，确认固定票没有被现行卷污染。
+    current = bank.drill(['198.51.100.200'], ['flint'])['probes'][0]
+    assert current['revision'] == 3 and current['outcome'] == 'normal'
+
+    # 只读保证：演练不产生新回执、不推进代次、不改转发表。
+    state = bank.call('state')
+    assert state['revision'] == 3 and state['receipts'] == 3
+
+    # 64 个地址、8 个停用出口的在线演练须在 1 秒内返回。
+    addresses = [f'198.51.100.{index}' for index in range(64)]
+    outlets = [f'out-{index}' for index in range(8)]
+    started = monotonic()
+    bulk = bank.drill(addresses, outlets)
+    elapsed = monotonic() - started
+    assert len(bulk['probes']) == 64 and elapsed < 1.0
+
+    # 入参边界。
+    assert bank.call('drill', {'addresses': [], 'disabled': []}, 422)['code'] == 'drill-size'
+    assert bank.call('drill', {'addresses': ['1.1.1.1', '1.1.1.1'], 'disabled': []}, 422)['code'] == 'drill-repeat'
+    assert bank.call('drill', {'addresses': ['1.1.1.1'], 'disabled': ['UPPER']}, 422)['code'] == 'drill-outlets'
+    assert bank.call('drill', {'addresses': ['1.1.1.1'], 'disabled': outlets + ['out-8']}, 422)['code'] == 'drill-outlets'
+    # 旧的单点探查和无停用对照入口保持原样可用。
+    assert bank.probe('198.51.100.200')['match']['outlet'] == 'amber'
+    classic = bank.call('compare', {'left': None, 'right': None,
+                                    'addresses': ['198.51.100.200', V6]})
+    assert 'disabled' not in classic and set(classic['probes'][0]) == {'address', 'left', 'right', 'change'}
+    return {'through_two_flint': hit, 'exhausted': exhausted, 'uncovered': uncovered,
+            'ipv6': v6, 'cross_family': cross, 'pinned_stable': pinned,
+            'bulk_ms': round(elapsed * 1000, 3), 'revision': state['revision']}
+
+
+WORKFLOWS = {fn.__name__: fn for fn in (publish, receipt, probe, pin, unpin, compare, drill, handoff,
                                         verify, checkpoint, compact, recovery, volume)}
 
 
