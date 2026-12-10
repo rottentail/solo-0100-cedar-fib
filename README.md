@@ -23,7 +23,7 @@ python3 -m cedarfib --volume .cedar-volume --port 8741
 
 | 方法与路径 | 参数与结果 |
 | --- | --- |
-| `GET state` | 卷代次、活动项、段、日志字节与本次启动事实 |
+| `GET state` | 卷代次、活动项、段、日志字节与本次启动事实（含 `schedules` 排期计数） |
 | `POST publish` | `base`、`request`、`changes`。示例见 `examples/cedar-release.json` |
 | `GET receipt` | 查询参数 `request`，返回已确认发布 |
 | `GET probe` | `address`，可带 `ticket`，返回命中或空值 |
@@ -32,12 +32,19 @@ python3 -m cedarfib --volume .cedar-volume --port 8741
 | `GET table` | 可带 `ticket`，返回指定视图的转发表和摘要 |
 | `POST verify-table` | 原样提交交付表，返回字节语义和摘要核验结果 |
 | `POST maintain` / `GET job` | `action` 为 `checkpoint` 或 `compact`，返回 `job` 并按该标识查询结果 |
+| `POST schedule` | 定时发布：在发布契约三件套之外加 `run_at`（epoch 毫秒/秒或 ISO 8601）。同 `request` 同内容重投返回原排期；`POST schedules` 为同义入口 |
+| `GET schedule` | 带 `id`（或 `schedule_id`/`sid`/`request`）查单条；不带标识返回 `{"schedules":[…],"count":n,"summary":{…}}`。`GET schedules` 同义 |
+| `POST schedule-cancel` | `{"id": "sch-…"}`（也接受 `schedule_id`/`sid`/`request`），耐久取消；`POST cancel-schedule` 同义 |
+
+定时排期状态为 `waiting`（待执行）、`executed`（已按原请求标识签发并产生代次）、`conflict`（执行时基准已变或请求标识被占用，整批保留）、`cancelled`（取消已耐久确认）。到期由后台线程按 `(run_at, created_at, id)` 排序串行仲裁；取消与到期在同一把锁上线性化，列表与详情会注明获胜动作及其产生的代次（`conflict.winner_*`）。排期保存在卷目录 `cedar.schedules`（校验和快照、原子替换并 fsync），创建与取消先落盘再响应；执行仍走 `POST publish` 的同一提交路径和同一 `request` 回执，因此窗口前停机、过时再启动、提交后未见结果即停机，都能对账到唯一终态和至多一张回执。
 
 ## 构建与演练
 
 ```bash
 python3 -m compileall -q cedarfib
 python3 examples/walkthrough.py all
+python3 examples/schedule_walkthrough.py all
+python3 -m unittest discover -s tests -v
 ```
 
-演练自动为每条工作流使用临时卷，包含进程强杀、截断尾部和再次重启。项目的独立测试套件延后建立。发布规则和本地卷的边界见 `PROJECT_SPEC.md`。
+演练自动为每条工作流使用临时卷，包含进程强杀、截断尾部和再次重启。`schedule_walkthrough.py all` 额外覆盖定时发布的到期签发、基准冲突与胜者溯源、取消跨重启耐久、窗口前后停机恢复、创建请求已提交但响应未读即停机、20 条排期 2 秒回执、20 条同基准仲裁和取消/到期重叠；`tests/` 下的标准库 unittest 覆盖进程内接口、HTTP 别名与并发仲裁。发布规则和本地卷的边界见 `PROJECT_SPEC.md`。

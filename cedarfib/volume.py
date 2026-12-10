@@ -74,6 +74,14 @@ class Volume:
                 raise Fault(404, "receipt", "找不到已确认的发布。")
             return self.receipts[token].wire()
 
+    def receipt_at(self, revision):
+        """Return the durable receipt that established ``revision``, if any."""
+        with self.mutex:
+            for receipt in self.receipts.values():
+                if receipt.revision == revision:
+                    return receipt
+        return None
+
     def view(self, ticket=None):
         with self.mutex:
             if ticket is not None:

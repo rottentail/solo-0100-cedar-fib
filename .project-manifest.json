@@ -116,6 +116,18 @@
         "web/handoff.js",
         "web/volume.js"
       ]
+    },
+    {
+      "id": "schedule",
+      "name": "定时发布",
+      "owns": "排期持久化、到期仲裁、可撤销与崩溃对账",
+      "paths": [
+        "cedarfib/schedules.py",
+        "web/schedule.js",
+        "web/schedule.css",
+        "tests/test_schedules.py",
+        "examples/schedule_walkthrough.py"
+      ]
     }
   ],
   "workflows": [
@@ -337,6 +349,27 @@
         "state"
       ],
       "verification": "python3 examples/walkthrough.py volume"
+    },
+    {
+      "id": "scheduled-release",
+      "name": "定时发布与撤销",
+      "entry": "POST schedule / POST schedule-cancel / GET schedules",
+      "success": "到期按原基准签发并收敛唯一终态与至多一张回执",
+      "failure": "基准已变报告冲突并保留旧批；取消先持久化则重启不再发",
+      "steps": [
+        "校验执行时间、原基准和整批并耐久保存排期",
+        "到期串行仲裁取消与执行，复用发布请求标识提交",
+        "重启扫描逾期排期并靠回执幂等对账"
+      ],
+      "module_ids": [
+        "schedule",
+        "release",
+        "state",
+        "http",
+        "web",
+        "restart"
+      ],
+      "verification": "python3 examples/schedule_walkthrough.py all"
     }
   ],
   "complexity": {

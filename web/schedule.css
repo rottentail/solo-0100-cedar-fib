@@ -1,0 +1,39 @@
+/* 定时发布工作面 */
+.schedule-zone{margin-top:16px}
+.schedule-form{margin:14px 0 6px;padding:14px 16px;border:1px solid var(--border);border-radius:8px;background:#fbfcf6}
+.sch-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,.7fr);gap:12px;align-items:end}
+.sch-field{min-width:0}
+.sch-inline{display:flex;gap:8px;align-items:stretch}
+.sch-inline input{flex:1;min-width:0}
+.sch-inline button{white-space:nowrap;min-height:2.45rem}
+.sch-quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.sch-quick button{min-height:1.9rem;padding:.2rem .55rem;font-size:.78rem}
+.sch-filter{width:auto;min-height:2.1rem;padding:.3rem .5rem}
+.sch-summary{margin:10px 0 6px;font-weight:650;color:var(--accent)}
+.sch-table th:first-child,.sch-table td:first-child{white-space:nowrap}
+.sch-table .sch-time{font-family:ui-monospace,"PingFang SC",monospace;font-size:.8rem;line-height:1.45}
+.sch-table .sch-countdown{display:block;color:var(--muted);font-size:.76rem;font-family:inherit}
+.sch-table .sch-ident{font-family:ui-monospace,monospace;font-size:.78rem;word-break:break-all}
+.sch-table .sch-base{color:var(--muted);font-size:.78rem}
+.sch-batch summary{cursor:pointer;color:var(--accent);font-size:.82rem;list-style:none}
+.sch-batch summary::before{content:"▸ ";}
+.sch-batch[open] summary::before{content:"▾ ";}
+.sch-batch pre{margin:8px 0 2px;padding:8px 10px;background:#f1f4ec;border:1px solid var(--border);border-radius:5px;
+  font-family:ui-monospace,"PingFang SC",monospace;font-size:.76rem;line-height:1.55;white-space:pre-wrap;word-break:break-all;max-height:260px;overflow:auto}
+.sch-batch .sch-batch-meta{color:var(--muted);font-size:.74rem;margin:4px 0 0}
+.badge{display:inline-block;padding:.12rem .55rem;border-radius:999px;font-size:.78rem;font-weight:700;white-space:nowrap}
+.badge.waiting{background:#e3edf7;color:#234a6b;border:1px solid #b9d0e6}
+.badge.executed{background:var(--tint);color:var(--accent);border:1px solid #9fc4ac}
+.badge.conflict{background:#f7e4df;color:var(--warn);border:1px solid #d9a79b}
+.badge.cancelled{background:#eceee9;color:#5d6b66;border:1px solid #ccd3cb}
+.sch-outcome{font-size:.8rem;line-height:1.5;margin-top:4px}
+.sch-outcome .sch-why{color:var(--muted)}
+.sch-outcome .sch-win{color:var(--accent);font-weight:650}
+.sch-outcome .sch-lose{color:var(--warn);font-weight:650}
+tr.sch-row.state-conflict{background:#fdf3f0}
+tr.sch-row.state-cancelled{color:var(--muted)}
+tr.sch-row.state-executed td:first-child{box-shadow:inset 3px 0 0 #5f9278}
+tr.sch-row.state-conflict td:first-child{box-shadow:inset 3px 0 0 var(--warn)}
+.sch-cancel-btn{font-size:.8rem;padding:.3rem .6rem;min-height:2rem}
+.sch-empty td{text-align:center;color:var(--muted);padding:18px 0}
+@media(max-width:980px){.sch-grid{grid-template-columns:1fr}}

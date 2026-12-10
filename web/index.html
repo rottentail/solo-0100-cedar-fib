@@ -6,12 +6,13 @@
   <title>杉径 · 转发表</title>
   <link rel="stylesheet" href="/cedar-ui/desk.css">
   <link rel="stylesheet" href="/cedar-ui/forms.css">
+  <link rel="stylesheet" href="/cedar-ui/schedule.css">
   <script type="module" src="/cedar-ui/main.js"></script>
 </head>
 <body>
   <header class="mast">
     <div><span class="brand">杉径</span><span class="product">转发表</span></div>
-    <nav aria-label="工作区"><a href="#probe-zone">探查</a><a href="#publish-zone">发布</a><a href="#layer-zone">存储卷</a></nav>
+    <nav aria-label="工作区"><a href="#probe-zone">探查</a><a href="#publish-zone">发布</a><a href="#schedule-zone">定时发布</a><a href="#layer-zone">存储卷</a></nav>
   </header>
   <main>
     <section class="headline">
@@ -58,6 +59,57 @@
         <p id="handoff" role="status" class="result"></p>
       </section>
     </div>
+    <section id="schedule-zone" class="surface schedule-zone" aria-labelledby="schedule-title">
+      <div class="section-line">
+        <div><h2 id="schedule-title">定时发布 · 两族路由切换</h2>
+          <p class="hint">安排在具体时刻按原基准整批签发；排期期间业务照常发布与探查，到期时以卷的现行代次决定能否签发。</p></div>
+        <div class="controls"><button id="sch-refresh" class="quiet" type="button">刷新排期</button>
+          <select id="sch-filter" class="sch-filter" aria-label="按状态筛选排期">
+            <option value="">全部状态</option><option value="waiting">待执行</option>
+            <option value="executed">已生效</option><option value="conflict">基准冲突</option>
+            <option value="cancelled">已取消</option>
+          </select></div>
+      </div>
+      <form id="schedule-form" class="schedule-form">
+        <div class="sch-grid">
+          <div class="sch-field sch-time-field">
+            <label for="sch-run-at">具体执行时间（本机时区）</label>
+            <input id="sch-run-at" type="datetime-local" step="1" required>
+            <div class="sch-quick">
+              <button type="button" class="quiet" data-delay="60">1 分钟后</button>
+              <button type="button" class="quiet" data-delay="600">10 分钟后</button>
+              <button type="button" class="quiet" id="sch-midnight">今夜 00:00</button>
+              <button type="button" class="quiet" id="sch-tomorrow">明夜 00:00</button>
+            </div>
+          </div>
+          <div class="sch-field">
+            <label for="sch-request">同批发布请求标识</label>
+            <div class="sch-inline"><input id="sch-request" required pattern="[A-Za-z0-9_-]{1,64}">
+              <button type="button" class="quiet" id="sch-renew">换标识</button></div>
+          </div>
+          <div class="sch-field sch-base-field">
+            <label for="sch-base">原基准代次</label>
+            <div class="sch-inline"><input id="sch-base" type="number" min="0" required>
+              <button type="button" class="quiet" id="sch-base-now">取现行</button></div>
+          </div>
+        </div>
+        <label for="sch-changes">整批变更清单（每行：前缀 出口；撤告填「撤告」）</label>
+        <textarea id="sch-changes" rows="6" spellcheck="false" required placeholder="198.51.100.0/24 night-amber&#10;2001:db8::/32 night-quartz"></textarea>
+        <div class="controls">
+          <button type="submit">安排定时发布</button>
+          <button type="button" class="quiet" id="sch-seed">载入两族切换样例</button>
+          <button type="button" class="quiet" id="sch-copy">带入上方发布单</button>
+        </div>
+        <p id="sch-result" role="status" class="result"></p>
+      </form>
+      <p id="sch-summary" class="sch-summary" aria-live="polite">尚未载入排期。</p>
+      <div class="scroll">
+        <table class="sch-table">
+          <thead><tr><th>计划执行时间</th><th>请求标识 / 原基准</th><th>整批内容</th><th>状态与后来的实际结果</th><th>操作</th></tr></thead>
+          <tbody id="sch-rows"></tbody>
+        </table>
+      </div>
+    </section>
     <section id="layer-zone" class="surface volume" aria-labelledby="volume-title">
       <div class="section-line"><h2 id="volume-title">存储卷</h2><div class="controls"><button id="refresh" class="quiet">刷新</button><button id="checkpoint" class="quiet">刷出有序段</button><button id="compact" class="quiet">后台压实</button></div></div>
       <p id="restart" class="result"></p><p id="job" role="status" class="result"></p>
