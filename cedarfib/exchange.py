@@ -8,8 +8,8 @@ FORMAT = "cedar-table-1"
 
 def freeze(identity, view):
     body = {"format": FORMAT, "volume": identity, "revision": view.revision,
-            "routes": [{"prefix": prefix.text, "outlet": version.outlet,
-                        "published": version.revision} for prefix, version in view.table()]}
+            "routes": [{"prefix": rule.prefix.text, "outlet": rule.outlet,
+                        "published": rule.revision} for rule in view.rules()]}
     return {"table": body, "sha256": fingerprint(encode(body))}
 
 

@@ -1,4 +1,5 @@
 __pycache__/
 *.pyc
 .cedar-volume/
+.cedar-read-evidence/
 .DS_Store

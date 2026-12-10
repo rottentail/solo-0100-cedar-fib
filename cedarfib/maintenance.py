@@ -2,6 +2,7 @@ from dataclasses import dataclass
 
 from .disk import sync_dir
 from .errors import Fault
+from .visibility import is_visible
 from . import segments
 
 MAX_RUNS = 32
@@ -29,7 +30,8 @@ def compact(root, plan):
     versions = {}
     for layer in plan.layers:
         versions.update(layer.entries)
-    live = {key: value for key, value in versions.items() if value.outlet is not None}
+    # 与点查、对照、交付共用同一条撤告遮蔽规则。
+    live = {key: value for key, value in versions.items() if is_visible(value)}
     return segments.write(root, live, plan.layers[-1].ref.through)
 
 
