@@ -1,0 +1,4195 @@
+{
+  "task_source_schema_version": 1,
+  "cc_feedback_profile": "cc-feedback-2611",
+  "project_domain": "系统与存储",
+  "project_subdirection": "WAL/LSM 并发与崩溃恢复",
+  "supported_task_types": [
+    "功能开发",
+    "代码重构",
+    "功能优化",
+    "质量保障",
+    "项目维护",
+    "技术讨论",
+    "问题排查与诊断",
+    "部署运维"
+  ],
+  "type_coverage": {
+    "功能开发": {
+      "status": "supported",
+      "reason": "前缀匹配、原子发布、固定读票和交付表提供完整新能力的挂接契约。",
+      "source_anchors": [
+        "cedarfib/volume.py",
+        "cedarfib/release.py",
+        "cedarfib/forward.py",
+        "cedarfib/visibility.py",
+        "cedarfib/tickets.py",
+        "cedarfib/exchange.py"
+      ]
+    },
+    "代码重构": {
+      "status": "supported",
+      "reason": "点查与表交付分别解释版本；回执和恢复也有可保行为的职责边界。",
+      "source_anchors": [
+        "cedarfib/forward.py",
+        "cedarfib/visibility.py",
+        "cedarfib/comparison.py",
+        "cedarfib/exchange.py",
+        "cedarfib/frames.py",
+        "cedarfib/replay.py",
+        "cedarfib/journal.py"
+      ]
+    },
+    "功能优化": {
+      "status": "supported",
+      "reason": "现有发布、探查与交付可扩展工作流而延续原调用语义。",
+      "source_anchors": [
+        "cedarfib/volume.py",
+        "cedarfib/release.py",
+        "cedarfib/forward.py",
+        "cedarfib/visibility.py",
+        "cedarfib/exchange.py"
+      ]
+    },
+    "质量保障": {
+      "status": "supported",
+      "reason": "真实 HTTP 和卷可构造不同祖先、重放和压实窗口的自动验收。",
+      "source_anchors": [
+        "cedarfib/receipts.py",
+        "cedarfib/volume.py",
+        "cedarfib/replay.py",
+        "cedarfib/tickets.py",
+        "cedarfib/visibility.py",
+        "cedarfib/maintenance.py",
+        "cedarfib/frames.py"
+      ]
+    },
+    "项目维护": {
+      "status": "supported",
+      "reason": "可交接的恢复规范需要比对现行出口、物理段和持久回执。",
+      "source_anchors": [
+        "cedarfib/receipts.py",
+        "cedarfib/volume.py",
+        "cedarfib/replay.py",
+        "cedarfib/exchange.py",
+        "cedarfib/visibility.py",
+        "cedarfib/frames.py",
+        "cedarfib/journal.py"
+      ]
+    },
+    "技术讨论": {
+      "status": "supported",
+      "reason": "已实测全量保留的日志与独立的刷段水位，能用真实卷取舍。",
+      "source_anchors": [
+        "cedarfib/receipts.py",
+        "cedarfib/volume.py",
+        "cedarfib/replay.py",
+        "cedarfib/maintenance.py",
+        "cedarfib/visibility.py",
+        "cedarfib/frames.py",
+        "cedarfib/journal.py"
+      ]
+    },
+    "问题排查与诊断": {
+      "status": "supported",
+      "reason": "隔离副本和回执可定位损坏、顺序拒绝与正常祖先继承的差异。",
+      "source_anchors": [
+        "cedarfib/comparison.py",
+        "cedarfib/forward.py",
+        "cedarfib/maintenance.py",
+        "cedarfib/visibility.py",
+        "cedarfib/frames.py",
+        "cedarfib/replay.py",
+        "cedarfib/journal.py"
+      ]
+    },
+    "部署运维": {
+      "status": "supported",
+      "reason": "隔离持久卷、独占启动和端口服务提供可验证的切换和恢复目标。",
+      "source_anchors": [
+        "cedarfib/receipts.py",
+        "cedarfib/volume.py",
+        "cedarfib/replay.py",
+        "cedarfib/maintenance.py",
+        "cedarfib/frames.py",
+        "cedarfib/journal.py",
+        "cedarfib/owner.py"
+      ]
+    },
+    "Bugfix": {
+      "status": "no_verified_defect",
+      "reason": "正常及异常工作流通过；未保留已验证的产品缺陷。"
+    },
+    "依赖升级与迁移": {
+      "status": "unsupported",
+      "reason": "基线只有 Python 标准库及当前格式，没有已选的真实依赖替代目标或旧版外部消费者。"
+    },
+    "泛Agent需求": {
+      "status": "unsupported",
+      "reason": "可用现场证据集中在仓库和隔离卷，暂未找到超出诊断、交付或运维的独立受众与产物。"
+    }
+  },
+  "prompt_contract": {
+    "schema_version": 1,
+    "mode": "integrated",
+    "baseline_tier": "deep-task-ready",
+    "generation_scope": {
+      "mode": "all_supported"
+    },
+    "maximum_project_prompts": 10,
+    "minimum_active_prompts": {},
+    "minimum_anchors": {},
+    "capacity_floor": {
+      "modules": 8,
+      "workflows": 10,
+      "mechanisms": 8,
+      "entities": 8,
+      "state_machines": 5,
+      "extension_seams": 12,
+      "tension_points": 10
+    }
+  },
+  "entities": [
+    {
+      "id": "prefix",
+      "label": "规范前缀",
+      "relations": [
+        "release.edits.prefix"
+      ],
+      "invariants": [
+        "仅影响同一地址族"
+      ]
+    },
+    {
+      "id": "release",
+      "label": "原子发布",
+      "relations": [
+        "release.establishes.receipt"
+      ],
+      "invariants": [
+        "确认后建立一个代次"
+      ]
+    },
+    {
+      "id": "receipt",
+      "label": "发布回执",
+      "relations": [
+        "receipt.identifies.release"
+      ],
+      "invariants": [
+        "同标识与同内容永远指向原代次"
+      ]
+    },
+    {
+      "id": "frame",
+      "label": "日志帧",
+      "relations": [
+        "frame.records.release"
+      ],
+      "invariants": [
+        "完整帧的校验码和代次受检"
+      ]
+    },
+    {
+      "id": "layer",
+      "label": "有序段",
+      "relations": [
+        "layer.referenced_by.manifest"
+      ],
+      "invariants": [
+        "排序唯一，内容不可变"
+      ]
+    },
+    {
+      "id": "manifest",
+      "label": "卷清单",
+      "relations": [
+        "manifest.reaches.layer"
+      ],
+      "invariants": [
+        "同一清单安装一组完整段"
+      ]
+    },
+    {
+      "id": "ticket",
+      "label": "固定读票",
+      "relations": [
+        "ticket.holds.view"
+      ],
+      "invariants": [
+        "票有效期间视图恒定"
+      ]
+    },
+    {
+      "id": "view",
+      "label": "转发表读视图",
+      "relations": [
+        "view.consults.prefix"
+      ],
+      "invariants": [
+        "固定代次的两族可见结果一致"
+      ]
+    },
+    {
+      "id": "job",
+      "label": "后台维护",
+      "relations": [
+        "job.reorganizes.layer"
+      ],
+      "invariants": [
+        "单卷同一时间只有一个维护"
+      ]
+    },
+    {
+      "id": "bundle",
+      "label": "交付表",
+      "relations": [
+        "bundle.freezes.view"
+      ],
+      "invariants": [
+        "摘要和表的来源代次共同有效"
+      ]
+    },
+    {
+      "id": "owner",
+      "label": "卷持有者",
+      "relations": [
+        "owner.operates.manifest"
+      ],
+      "invariants": [
+        "一个卷只有一个接单进程"
+      ]
+    }
+  ],
+  "state_machines": [
+    {
+      "subject": "release",
+      "states": [
+        "received",
+        "rejected",
+        "durable",
+        "visible"
+      ],
+      "transitions": [
+        "received->rejected",
+        "received->durable",
+        "durable->visible"
+      ],
+      "invariants": [
+        "错误基准不追加新帧"
+      ]
+    },
+    {
+      "subject": "layer",
+      "states": [
+        "staged",
+        "installed",
+        "retired"
+      ],
+      "transitions": [
+        "staged->installed",
+        "installed->retired"
+      ],
+      "invariants": [
+        "清单安装后才回收旧层"
+      ]
+    },
+    {
+      "subject": "ticket",
+      "states": [
+        "active",
+        "released",
+        "expired"
+      ],
+      "transitions": [
+        "active->released",
+        "active->expired"
+      ],
+      "invariants": [
+        "释放或重启后无法发起新查询"
+      ]
+    },
+    {
+      "subject": "job",
+      "states": [
+        "queued",
+        "running",
+        "done",
+        "failed"
+      ],
+      "transitions": [
+        "queued->running",
+        "running->done",
+        "running->failed"
+      ],
+      "invariants": [
+        "发布和探查仍使用卷的现行视图"
+      ]
+    },
+    {
+      "subject": "frame",
+      "states": [
+        "incomplete",
+        "complete",
+        "verified"
+      ],
+      "transitions": [
+        "incomplete->complete",
+        "complete->verified"
+      ],
+      "invariants": [
+        "只有通过完整校验的帧进入恢复状态"
+      ]
+    },
+    {
+      "subject": "owner",
+      "states": [
+        "recovering",
+        "serving",
+        "fenced",
+        "closed"
+      ],
+      "transitions": [
+        "recovering->serving",
+        "recovering->closed",
+        "serving->fenced",
+        "serving->closed",
+        "fenced->closed"
+      ],
+      "invariants": [
+        "持久状态未知不得继续签发"
+      ]
+    }
+  ],
+  "capability_families": [
+    {
+      "family": "publish",
+      "occupied_by": [
+        "原子发布"
+      ],
+      "available": true
+    },
+    {
+      "family": "receipt",
+      "occupied_by": [
+        "重复发布与查询回执"
+      ],
+      "available": true
+    },
+    {
+      "family": "probe",
+      "occupied_by": [
+        "查询最长前缀"
+      ],
+      "available": true
+    },
+    {
+      "family": "pin",
+      "occupied_by": [
+        "固定读票"
+      ],
+      "available": true
+    },
+    {
+      "family": "unpin",
+      "occupied_by": [
+        "释放读票"
+      ],
+      "available": true
+    },
+    {
+      "family": "compare",
+      "occupied_by": [
+        "比较两代探查"
+      ],
+      "available": true
+    },
+    {
+      "family": "handoff",
+      "occupied_by": [
+        "冻结转发表"
+      ],
+      "available": true
+    },
+    {
+      "family": "verify",
+      "occupied_by": [
+        "核验交付表"
+      ],
+      "available": true
+    },
+    {
+      "family": "checkpoint",
+      "occupied_by": [
+        "后台刷段"
+      ],
+      "available": true
+    },
+    {
+      "family": "compact",
+      "occupied_by": [
+        "后台压实"
+      ],
+      "available": true
+    },
+    {
+      "family": "recovery",
+      "occupied_by": [
+        "启动重放和尾部清理"
+      ],
+      "available": true
+    },
+    {
+      "family": "volume",
+      "occupied_by": [
+        "独占并读取卷状态"
+      ],
+      "available": true
+    }
+  ],
+  "extension_seams": [
+    {
+      "id": "publish-fence",
+      "anchor": "基准发布",
+      "entry": "POST publish",
+      "distinct_outcome": "过期 409 与代次不变",
+      "mechanism": "batch_transaction"
+    },
+    {
+      "id": "dual-stack",
+      "anchor": "双栈批",
+      "entry": "POST publish",
+      "distinct_outcome": "同一回执与两族各自出口",
+      "mechanism": "policy_rules"
+    },
+    {
+      "id": "receipt-retry",
+      "anchor": "持久回执",
+      "entry": "POST publish / GET receipt",
+      "distinct_outcome": "重试标记且没有多一代",
+      "mechanism": "idempotency"
+    },
+    {
+      "id": "receipt-collision",
+      "anchor": "请求标识",
+      "entry": "POST publish / GET receipt",
+      "distinct_outcome": "409 可回查原收据",
+      "mechanism": "error_propagation"
+    },
+    {
+      "id": "ancestor",
+      "anchor": "地址命中",
+      "entry": "GET probe",
+      "distinct_outcome": "旧 flint 现行 amber",
+      "mechanism": "ranking_reorder"
+    },
+    {
+      "id": "empty-cover",
+      "anchor": "无覆盖地址",
+      "entry": "GET probe",
+      "distinct_outcome": "IPv6 返回空命中",
+      "mechanism": "policy_rules"
+    },
+    {
+      "id": "fixed-read",
+      "anchor": "读票",
+      "entry": "POST pin / GET probe",
+      "distinct_outcome": "同地址两票得到不同出口",
+      "mechanism": "snapshot_consistency"
+    },
+    {
+      "id": "ticket-end",
+      "anchor": "释放的票",
+      "entry": "POST unpin / GET probe",
+      "distinct_outcome": "同地址旧票 404 现行 200",
+      "mechanism": "resource_lifecycle"
+    },
+    {
+      "id": "same-outlet",
+      "anchor": "对照样点",
+      "entry": "POST compare",
+      "distinct_outcome": "coverage 对比 outlet",
+      "mechanism": "lineage"
+    },
+    {
+      "id": "fixed-artifact",
+      "anchor": "原票交付件",
+      "entry": "GET table",
+      "distinct_outcome": "旧表六行现行五行",
+      "mechanism": "export_freeze"
+    },
+    {
+      "id": "checked-artifact",
+      "anchor": "交付表字节",
+      "entry": "POST verify-table",
+      "distinct_outcome": "核验 422 后正常探查",
+      "mechanism": "error_propagation"
+    },
+    {
+      "id": "flush-cut",
+      "anchor": "刷段捕获水位",
+      "entry": "POST maintain / GET job",
+      "distinct_outcome": "已刷代次落后于可读现行",
+      "mechanism": "concurrency"
+    },
+    {
+      "id": "clean-compaction",
+      "anchor": "层的墓碑",
+      "entry": "POST maintain / GET job",
+      "distinct_outcome": "压实后出口一致且移除两旧段",
+      "mechanism": "delete_removal"
+    },
+    {
+      "id": "cut-tail",
+      "anchor": "日志未完整尾部",
+      "entry": "python3 -m cedarfib",
+      "distinct_outcome": "清理字节、二启一致",
+      "mechanism": "recovery_rollback"
+    },
+    {
+      "id": "wrong-tail",
+      "anchor": "完整但坏的日志帧",
+      "entry": "python3 -m cedarfib",
+      "distinct_outcome": "带启动故障且文件不被清理",
+      "mechanism": "error_propagation"
+    },
+    {
+      "id": "volume-owner",
+      "anchor": "卷写权",
+      "entry": "python3 -m cedarfib / GET state",
+      "distinct_outcome": "第二进程退出而原实例继续查询",
+      "mechanism": "concurrency"
+    }
+  ],
+  "tension_points": [
+    {
+      "workflow_id": "publish",
+      "description": "严格基准在并发中阻止覆盖较新的转发事实",
+      "observable_failure": "只有一个耐久回执 未兑现，或应拒绝的情况未返回 过期基准整批拒绝"
+    },
+    {
+      "workflow_id": "receipt",
+      "description": "旧基准重试与旧基准新写必须产生不同结果",
+      "observable_failure": "返回原代次与规范内容摘要 未兑现，或应拒绝的情况未返回 复用标识但变更了内容时拒绝"
+    },
+    {
+      "workflow_id": "probe",
+      "description": "先找前缀还是先解同键撤告决定出口是否错误复活",
+      "observable_failure": "撤告后回退到仍可见的祖先 未兑现，或应拒绝的情况未返回 同地址族没有覆盖时返回空命中"
+    },
+    {
+      "workflow_id": "pin",
+      "description": "发布前后分别取得的视图必须互不污染",
+      "observable_failure": "读票在后续发布仍指向旧出口 未兑现，或应拒绝的情况未返回 票数满时维持已持有的视图"
+    },
+    {
+      "workflow_id": "unpin",
+      "description": "固定票的生命周期与活动卷应独立",
+      "observable_failure": "释放后现行查询仍提供结果 未兑现，或应拒绝的情况未返回 释放票开启新查询得到未找到"
+    },
+    {
+      "workflow_id": "compare",
+      "description": "同出口的前缀变化影响排期但不能误报为出口切换",
+      "observable_failure": "区分出口与命中前缀变化 未兑现，或应拒绝的情况未返回 重复地址被拒绝"
+    },
+    {
+      "workflow_id": "handoff",
+      "description": "交付内容须维持旧票事实，同时现行应体现撤告",
+      "observable_failure": "相同读票取得相同摘要及可见条目 未兑现，或应拒绝的情况未返回 已失效读票无法导出"
+    },
+    {
+      "workflow_id": "verify",
+      "description": "摘要匹配仍须验证地址族、代次与顺序语义",
+      "observable_failure": "可校验摘要及全部规范行 未兑现，或应拒绝的情况未返回 篡改包被拒且现行不变"
+    },
+    {
+      "workflow_id": "checkpoint",
+      "description": "停止写入会降低服务可用性，只清理捕获水位以前的活动数据",
+      "observable_failure": "安装不可变段及对应代次 未兑现，或应拒绝的情况未返回 空活动层维护没有副作用"
+    },
+    {
+      "workflow_id": "compact",
+      "description": "物理移除不得改变现行和已发放票的逻辑地址解释",
+      "observable_failure": "合并并移除旧段，前后票可探查 未兑现，或应拒绝的情况未返回 不足两段时维护无变化"
+    },
+    {
+      "workflow_id": "recovery",
+      "description": "尾部截断可恢复，完整帧坏码或已刷代次缺口不能悄悄忽略",
+      "observable_failure": "保留确认回执并清理不完整帧尾 未兑现，或应拒绝的情况未返回 完整损坏或清单边界错误拒绝接单"
+    },
+    {
+      "workflow_id": "volume",
+      "description": "仅监听不同端口不能保证同卷发布串行",
+      "observable_failure": "持有卷的进程能返回现行代次 未兑现，或应拒绝的情况未返回 第二进程无法共享写权"
+    }
+  ],
+  "prompt_anchors": [
+    {
+      "id": "1-publish-fence",
+      "task_type": "功能开发",
+      "capability_family": "publish",
+      "subject": "基准发布",
+      "state": "同代竞争",
+      "invariant": "旧基准不能产生新代次",
+      "observable": "预先协商冲突仍可发布的候选修订",
+      "primary_mechanism": "batch_transaction",
+      "workflow_ids": [
+        "publish"
+      ],
+      "source_anchors": [
+        "cedarfib/volume.py",
+        "cedarfib/release.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/volume.py",
+          "cedarfib/release.py"
+        ],
+        "functions": [
+          "commit",
+          "parse_release"
+        ]
+      },
+      "extension_seam_id": "publish-fence"
+    },
+    {
+      "id": "1-dual-stack",
+      "task_type": "功能开发",
+      "capability_family": "publish",
+      "subject": "双栈批",
+      "state": "IPv4 与 IPv6 混合",
+      "invariant": "两族规则同批生效但绝不串查",
+      "observable": "可按作用域独立交付的双栈发布凭证",
+      "primary_mechanism": "policy_rules",
+      "workflow_ids": [
+        "publish"
+      ],
+      "source_anchors": [
+        "cedarfib/release.py",
+        "cedarfib/prefix.py",
+        "cedarfib/forward.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/release.py",
+          "cedarfib/prefix.py",
+          "cedarfib/forward.py"
+        ],
+        "functions": [
+          "parse_release",
+          "parse_prefix",
+          "match"
+        ]
+      },
+      "extension_seam_id": "dual-stack"
+    },
+    {
+      "id": "1-receipt-retry",
+      "task_type": "功能开发",
+      "capability_family": "receipt",
+      "subject": "持久回执",
+      "state": "基准已经推进",
+      "invariant": "同内容重试仍返回原代",
+      "observable": "供恢复后重接的确认流",
+      "primary_mechanism": "idempotency",
+      "workflow_ids": [
+        "receipt"
+      ],
+      "source_anchors": [
+        "cedarfib/receipts.py",
+        "cedarfib/volume.py",
+        "cedarfib/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/receipts.py",
+          "cedarfib/volume.py",
+          "cedarfib/replay.py"
+        ],
+        "functions": [
+          "prior",
+          "commit",
+          "recover"
+        ]
+      },
+      "extension_seam_id": "receipt-retry"
+    },
+    {
+      "id": "1-receipt-collision",
+      "task_type": "功能开发",
+      "capability_family": "receipt",
+      "subject": "请求标识",
+      "state": "内容不一致",
+      "invariant": "异内容不能继承原请求身份",
+      "observable": "请求身份冲突的跨端协商",
+      "primary_mechanism": "error_propagation",
+      "workflow_ids": [
+        "receipt"
+      ],
+      "source_anchors": [
+        "cedarfib/receipts.py",
+        "cedarfib/volume.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/receipts.py",
+          "cedarfib/volume.py"
+        ],
+        "functions": [
+          "prior",
+          "receipt"
+        ]
+      },
+      "extension_seam_id": "receipt-collision"
+    },
+    {
+      "id": "1-ancestor",
+      "task_type": "功能开发",
+      "capability_family": "probe",
+      "subject": "地址命中",
+      "state": "更具体前缀撤告",
+      "invariant": "只回退同族仍有效的祖先",
+      "observable": "目的区间上的精确转发影响",
+      "primary_mechanism": "ranking_reorder",
+      "workflow_ids": [
+        "probe"
+      ],
+      "source_anchors": [
+        "cedarfib/forward.py",
+        "cedarfib/visibility.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/forward.py",
+          "cedarfib/visibility.py"
+        ],
+        "functions": [
+          "match",
+          "version"
+        ]
+      },
+      "extension_seam_id": "ancestor"
+    },
+    {
+      "id": "1-empty-cover",
+      "task_type": "功能开发",
+      "capability_family": "probe",
+      "subject": "无覆盖地址",
+      "state": "只有另一地址族默认路由",
+      "invariant": "默认路由不能跨地址族",
+      "observable": "全域空洞的可复核表达",
+      "primary_mechanism": "policy_rules",
+      "workflow_ids": [
+        "probe"
+      ],
+      "source_anchors": [
+        "cedarfib/prefix.py",
+        "cedarfib/forward.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/prefix.py",
+          "cedarfib/forward.py"
+        ],
+        "functions": [
+          "ancestors",
+          "probe"
+        ]
+      },
+      "extension_seam_id": "empty-cover"
+    },
+    {
+      "id": "1-fixed-read",
+      "task_type": "功能开发",
+      "capability_family": "pin",
+      "subject": "读票",
+      "state": "当前卷已前进",
+      "invariant": "票仍解释原代次",
+      "observable": "比较固定票上的并发修订",
+      "primary_mechanism": "snapshot_consistency",
+      "workflow_ids": [
+        "pin"
+      ],
+      "source_anchors": [
+        "cedarfib/tickets.py",
+        "cedarfib/volume.py",
+        "cedarfib/visibility.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/tickets.py",
+          "cedarfib/volume.py",
+          "cedarfib/visibility.py"
+        ],
+        "functions": [
+          "pin",
+          "view",
+          "ReadView"
+        ]
+      },
+      "extension_seam_id": "fixed-read"
+    },
+    {
+      "id": "1-ticket-end",
+      "task_type": "功能开发",
+      "capability_family": "unpin",
+      "subject": "释放的票",
+      "state": "票已释放",
+      "invariant": "旧票不能开新查询，现行照常读",
+      "observable": "交付已释放视图的历史证明",
+      "primary_mechanism": "resource_lifecycle",
+      "workflow_ids": [
+        "unpin"
+      ],
+      "source_anchors": [
+        "cedarfib/tickets.py",
+        "cedarfib/routes.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/tickets.py",
+          "cedarfib/routes.py"
+        ],
+        "functions": [
+          "release",
+          "probe"
+        ]
+      },
+      "extension_seam_id": "ticket-end"
+    },
+    {
+      "id": "1-same-outlet",
+      "task_type": "功能开发",
+      "capability_family": "compare",
+      "subject": "对照样点",
+      "state": "继承不同前缀同出口",
+      "invariant": "前缀变化可和出口变化区分",
+      "observable": "回退链变更的覆盖签发",
+      "primary_mechanism": "lineage",
+      "workflow_ids": [
+        "compare"
+      ],
+      "source_anchors": [
+        "cedarfib/comparison.py",
+        "cedarfib/forward.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/comparison.py",
+          "cedarfib/forward.py"
+        ],
+        "functions": [
+          "compare",
+          "match"
+        ]
+      },
+      "extension_seam_id": "same-outlet"
+    },
+    {
+      "id": "1-fixed-artifact",
+      "task_type": "功能开发",
+      "capability_family": "handoff",
+      "subject": "原票交付件",
+      "state": "线上撤告和压实完成",
+      "invariant": "固定表摘要保持稳定",
+      "observable": "目标端独立安装同代映射",
+      "primary_mechanism": "export_freeze",
+      "workflow_ids": [
+        "handoff"
+      ],
+      "source_anchors": [
+        "cedarfib/exchange.py",
+        "cedarfib/visibility.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/exchange.py",
+          "cedarfib/visibility.py"
+        ],
+        "functions": [
+          "freeze",
+          "table"
+        ]
+      },
+      "extension_seam_id": "fixed-artifact"
+    },
+    {
+      "id": "1-checked-artifact",
+      "task_type": "功能开发",
+      "capability_family": "verify",
+      "subject": "交付表字节",
+      "state": "内容被改且摘要未变",
+      "invariant": "损坏拒绝且卷不改变",
+      "observable": "外部交付方的可复算签发",
+      "primary_mechanism": "error_propagation",
+      "workflow_ids": [
+        "verify"
+      ],
+      "source_anchors": [
+        "cedarfib/exchange.py",
+        "cedarfib/encoding.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/exchange.py",
+          "cedarfib/encoding.py"
+        ],
+        "functions": [
+          "verify",
+          "fingerprint"
+        ]
+      },
+      "extension_seam_id": "checked-artifact"
+    },
+    {
+      "id": "1-flush-cut",
+      "task_type": "功能开发",
+      "capability_family": "checkpoint",
+      "subject": "刷段捕获水位",
+      "state": "后续写已到达",
+      "invariant": "新写不能随刷出旧水位被移除",
+      "observable": "按代次增量辅助表构建",
+      "primary_mechanism": "concurrency",
+      "workflow_ids": [
+        "checkpoint"
+      ],
+      "source_anchors": [
+        "cedarfib/volume.py",
+        "cedarfib/maintenance.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/volume.py",
+          "cedarfib/maintenance.py"
+        ],
+        "functions": [
+          "_install",
+          "checkpoint"
+        ]
+      },
+      "extension_seam_id": "flush-cut"
+    },
+    {
+      "id": "1-clean-compaction",
+      "task_type": "功能开发",
+      "capability_family": "compact",
+      "subject": "层的墓碑",
+      "state": "多个段有同一前缀",
+      "invariant": "压实后不会复活较早记录",
+      "observable": "按端隔离的代际迭代",
+      "primary_mechanism": "delete_removal",
+      "workflow_ids": [
+        "compact"
+      ],
+      "source_anchors": [
+        "cedarfib/maintenance.py",
+        "cedarfib/visibility.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/maintenance.py",
+          "cedarfib/visibility.py"
+        ],
+        "functions": [
+          "compact",
+          "version"
+        ]
+      },
+      "extension_seam_id": "clean-compaction"
+    },
+    {
+      "id": "1-cut-tail",
+      "task_type": "功能开发",
+      "capability_family": "recovery",
+      "subject": "日志未完整尾部",
+      "state": "最后半帧",
+      "invariant": "完整回执与转发结果保留",
+      "observable": "可恢复的未来定时发布",
+      "primary_mechanism": "recovery_rollback",
+      "workflow_ids": [
+        "recovery"
+      ],
+      "source_anchors": [
+        "cedarfib/frames.py",
+        "cedarfib/replay.py",
+        "cedarfib/journal.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/frames.py",
+          "cedarfib/replay.py",
+          "cedarfib/journal.py"
+        ],
+        "functions": [
+          "walk",
+          "recover",
+          "trim_tail"
+        ]
+      },
+      "extension_seam_id": "cut-tail"
+    },
+    {
+      "id": "1-wrong-tail",
+      "task_type": "功能开发",
+      "capability_family": "recovery",
+      "subject": "完整但坏的日志帧",
+      "state": "完整记录校验错误",
+      "invariant": "禁止把损坏完整帧当作半帧",
+      "observable": "拒启介质证据的隔离读取",
+      "primary_mechanism": "error_propagation",
+      "workflow_ids": [
+        "recovery"
+      ],
+      "source_anchors": [
+        "cedarfib/frames.py",
+        "cedarfib/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/frames.py",
+          "cedarfib/replay.py"
+        ],
+        "functions": [
+          "walk",
+          "recover"
+        ]
+      },
+      "extension_seam_id": "wrong-tail"
+    },
+    {
+      "id": "1-volume-owner",
+      "task_type": "功能开发",
+      "capability_family": "volume",
+      "subject": "卷写权",
+      "state": "已有运行实例持有",
+      "invariant": "不得启动第二个卷写者",
+      "observable": "只读接班观察会话",
+      "primary_mechanism": "concurrency",
+      "workflow_ids": [
+        "volume"
+      ],
+      "source_anchors": [
+        "cedarfib/owner.py",
+        "cedarfib/volume.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/owner.py",
+          "cedarfib/volume.py"
+        ],
+        "functions": [
+          "VolumeOwner",
+          "inspect"
+        ]
+      },
+      "extension_seam_id": "volume-owner"
+    },
+    {
+      "id": "2-publish-fence",
+      "task_type": "代码重构",
+      "capability_family": "publish",
+      "subject": "基准发布",
+      "state": "同代竞争",
+      "invariant": "旧基准不能产生新代次",
+      "observable": "在保持对外契约的前提下迁移该事实的解释职责，复测过期 409 与代次不变",
+      "primary_mechanism": "batch_transaction",
+      "workflow_ids": [
+        "publish"
+      ],
+      "source_anchors": [
+        "cedarfib/volume.py",
+        "cedarfib/release.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/volume.py",
+          "cedarfib/release.py"
+        ],
+        "functions": [
+          "commit",
+          "parse_release"
+        ]
+      }
+    },
+    {
+      "id": "2-dual-stack",
+      "task_type": "代码重构",
+      "capability_family": "publish",
+      "subject": "双栈批",
+      "state": "IPv4 与 IPv6 混合",
+      "invariant": "两族规则同批生效但绝不串查",
+      "observable": "在保持对外契约的前提下迁移该事实的解释职责，复测同一回执与两族各自出口",
+      "primary_mechanism": "policy_rules",
+      "workflow_ids": [
+        "publish"
+      ],
+      "source_anchors": [
+        "cedarfib/release.py",
+        "cedarfib/prefix.py",
+        "cedarfib/forward.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/release.py",
+          "cedarfib/prefix.py",
+          "cedarfib/forward.py"
+        ],
+        "functions": [
+          "parse_release",
+          "parse_prefix",
+          "match"
+        ]
+      }
+    },
+    {
+      "id": "2-receipt-retry",
+      "task_type": "代码重构",
+      "capability_family": "receipt",
+      "subject": "持久回执",
+      "state": "基准已经推进",
+      "invariant": "同内容重试仍返回原代",
+      "observable": "在保持对外契约的前提下迁移该事实的解释职责，复测重试标记且没有多一代",
+      "primary_mechanism": "idempotency",
+      "workflow_ids": [
+        "receipt"
+      ],
+      "source_anchors": [
+        "cedarfib/receipts.py",
+        "cedarfib/volume.py",
+        "cedarfib/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/receipts.py",
+          "cedarfib/volume.py",
+          "cedarfib/replay.py"
+        ],
+        "functions": [
+          "prior",
+          "commit",
+          "recover"
+        ]
+      }
+    },
+    {
+      "id": "2-receipt-collision",
+      "task_type": "代码重构",
+      "capability_family": "receipt",
+      "subject": "请求标识",
+      "state": "内容不一致",
+      "invariant": "异内容不能继承原请求身份",
+      "observable": "在保持对外契约的前提下迁移该事实的解释职责，复测409 可回查原收据",
+      "primary_mechanism": "error_propagation",
+      "workflow_ids": [
+        "receipt"
+      ],
+      "source_anchors": [
+        "cedarfib/receipts.py",
+        "cedarfib/volume.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/receipts.py",
+          "cedarfib/volume.py"
+        ],
+        "functions": [
+          "prior",
+          "receipt"
+        ]
+      }
+    },
+    {
+      "id": "2-ancestor",
+      "task_type": "代码重构",
+      "capability_family": "probe",
+      "subject": "地址命中",
+      "state": "更具体前缀撤告",
+      "invariant": "只回退同族仍有效的祖先",
+      "observable": "在保持对外契约的前提下迁移该事实的解释职责，复测旧 flint 现行 amber",
+      "primary_mechanism": "ranking_reorder",
+      "workflow_ids": [
+        "probe"
+      ],
+      "source_anchors": [
+        "cedarfib/forward.py",
+        "cedarfib/visibility.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/forward.py",
+          "cedarfib/visibility.py"
+        ],
+        "functions": [
+          "match",
+          "version"
+        ]
+      }
+    },
+    {
+      "id": "2-empty-cover",
+      "task_type": "代码重构",
+      "capability_family": "probe",
+      "subject": "无覆盖地址",
+      "state": "只有另一地址族默认路由",
+      "invariant": "默认路由不能跨地址族",
+      "observable": "在保持对外契约的前提下迁移该事实的解释职责，复测IPv6 返回空命中",
+      "primary_mechanism": "policy_rules",
+      "workflow_ids": [
+        "probe"
+      ],
+      "source_anchors": [
+        "cedarfib/prefix.py",
+        "cedarfib/forward.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/prefix.py",
+          "cedarfib/forward.py"
+        ],
+        "functions": [
+          "ancestors",
+          "probe"
+        ]
+      }
+    },
+    {
+      "id": "2-fixed-read",
+      "task_type": "代码重构",
+      "capability_family": "pin",
+      "subject": "读票",
+      "state": "当前卷已前进",
+      "invariant": "票仍解释原代次",
+      "observable": "在保持对外契约的前提下迁移该事实的解释职责，复测同地址两票得到不同出口",
+      "primary_mechanism": "snapshot_consistency",
+      "workflow_ids": [
+        "pin"
+      ],
+      "source_anchors": [
+        "cedarfib/tickets.py",
+        "cedarfib/volume.py",
+        "cedarfib/visibility.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/tickets.py",
+          "cedarfib/volume.py",
+          "cedarfib/visibility.py"
+        ],
+        "functions": [
+          "pin",
+          "view",
+          "ReadView"
+        ]
+      }
+    },
+    {
+      "id": "2-ticket-end",
+      "task_type": "代码重构",
+      "capability_family": "unpin",
+      "subject": "释放的票",
+      "state": "票已释放",
+      "invariant": "旧票不能开新查询，现行照常读",
+      "observable": "在保持对外契约的前提下迁移该事实的解释职责，复测同地址旧票 404 现行 200",
+      "primary_mechanism": "resource_lifecycle",
+      "workflow_ids": [
+        "unpin"
+      ],
+      "source_anchors": [
+        "cedarfib/tickets.py",
+        "cedarfib/routes.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/tickets.py",
+          "cedarfib/routes.py"
+        ],
+        "functions": [
+          "release",
+          "probe"
+        ]
+      }
+    },
+    {
+      "id": "2-same-outlet",
+      "task_type": "代码重构",
+      "capability_family": "compare",
+      "subject": "对照样点",
+      "state": "继承不同前缀同出口",
+      "invariant": "前缀变化可和出口变化区分",
+      "observable": "在保持对外契约的前提下迁移该事实的解释职责，复测coverage 对比 outlet",
+      "primary_mechanism": "lineage",
+      "workflow_ids": [
+        "compare"
+      ],
+      "source_anchors": [
+        "cedarfib/comparison.py",
+        "cedarfib/forward.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/comparison.py",
+          "cedarfib/forward.py"
+        ],
+        "functions": [
+          "compare",
+          "match"
+        ]
+      }
+    },
+    {
+      "id": "2-fixed-artifact",
+      "task_type": "代码重构",
+      "capability_family": "handoff",
+      "subject": "原票交付件",
+      "state": "线上撤告和压实完成",
+      "invariant": "固定表摘要保持稳定",
+      "observable": "在保持对外契约的前提下迁移该事实的解释职责，复测旧表六行现行五行",
+      "primary_mechanism": "export_freeze",
+      "workflow_ids": [
+        "handoff"
+      ],
+      "source_anchors": [
+        "cedarfib/exchange.py",
+        "cedarfib/visibility.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/exchange.py",
+          "cedarfib/visibility.py"
+        ],
+        "functions": [
+          "freeze",
+          "table"
+        ]
+      }
+    },
+    {
+      "id": "2-checked-artifact",
+      "task_type": "代码重构",
+      "capability_family": "verify",
+      "subject": "交付表字节",
+      "state": "内容被改且摘要未变",
+      "invariant": "损坏拒绝且卷不改变",
+      "observable": "在保持对外契约的前提下迁移该事实的解释职责，复测核验 422 后正常探查",
+      "primary_mechanism": "error_propagation",
+      "workflow_ids": [
+        "verify"
+      ],
+      "source_anchors": [
+        "cedarfib/exchange.py",
+        "cedarfib/encoding.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/exchange.py",
+          "cedarfib/encoding.py"
+        ],
+        "functions": [
+          "verify",
+          "fingerprint"
+        ]
+      }
+    },
+    {
+      "id": "2-flush-cut",
+      "task_type": "代码重构",
+      "capability_family": "checkpoint",
+      "subject": "刷段捕获水位",
+      "state": "后续写已到达",
+      "invariant": "新写不能随刷出旧水位被移除",
+      "observable": "在保持对外契约的前提下迁移该事实的解释职责，复测已刷代次落后于可读现行",
+      "primary_mechanism": "concurrency",
+      "workflow_ids": [
+        "checkpoint"
+      ],
+      "source_anchors": [
+        "cedarfib/volume.py",
+        "cedarfib/maintenance.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/volume.py",
+          "cedarfib/maintenance.py"
+        ],
+        "functions": [
+          "_install",
+          "checkpoint"
+        ]
+      }
+    },
+    {
+      "id": "2-clean-compaction",
+      "task_type": "代码重构",
+      "capability_family": "compact",
+      "subject": "层的墓碑",
+      "state": "多个段有同一前缀",
+      "invariant": "压实后不会复活较早记录",
+      "observable": "在保持对外契约的前提下迁移该事实的解释职责，复测压实后出口一致且移除两旧段",
+      "primary_mechanism": "delete_removal",
+      "workflow_ids": [
+        "compact"
+      ],
+      "source_anchors": [
+        "cedarfib/maintenance.py",
+        "cedarfib/visibility.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/maintenance.py",
+          "cedarfib/visibility.py"
+        ],
+        "functions": [
+          "compact",
+          "version"
+        ]
+      }
+    },
+    {
+      "id": "2-cut-tail",
+      "task_type": "代码重构",
+      "capability_family": "recovery",
+      "subject": "日志未完整尾部",
+      "state": "最后半帧",
+      "invariant": "完整回执与转发结果保留",
+      "observable": "在保持对外契约的前提下迁移该事实的解释职责，复测清理字节、二启一致",
+      "primary_mechanism": "recovery_rollback",
+      "workflow_ids": [
+        "recovery"
+      ],
+      "source_anchors": [
+        "cedarfib/frames.py",
+        "cedarfib/replay.py",
+        "cedarfib/journal.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/frames.py",
+          "cedarfib/replay.py",
+          "cedarfib/journal.py"
+        ],
+        "functions": [
+          "walk",
+          "recover",
+          "trim_tail"
+        ]
+      }
+    },
+    {
+      "id": "2-wrong-tail",
+      "task_type": "代码重构",
+      "capability_family": "recovery",
+      "subject": "完整但坏的日志帧",
+      "state": "完整记录校验错误",
+      "invariant": "禁止把损坏完整帧当作半帧",
+      "observable": "在保持对外契约的前提下迁移该事实的解释职责，复测带启动故障且文件不被清理",
+      "primary_mechanism": "error_propagation",
+      "workflow_ids": [
+        "recovery"
+      ],
+      "source_anchors": [
+        "cedarfib/frames.py",
+        "cedarfib/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/frames.py",
+          "cedarfib/replay.py"
+        ],
+        "functions": [
+          "walk",
+          "recover"
+        ]
+      }
+    },
+    {
+      "id": "2-volume-owner",
+      "task_type": "代码重构",
+      "capability_family": "volume",
+      "subject": "卷写权",
+      "state": "已有运行实例持有",
+      "invariant": "不得启动第二个卷写者",
+      "observable": "在保持对外契约的前提下迁移该事实的解释职责，复测第二进程退出而原实例继续查询",
+      "primary_mechanism": "concurrency",
+      "workflow_ids": [
+        "volume"
+      ],
+      "source_anchors": [
+        "cedarfib/owner.py",
+        "cedarfib/volume.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/owner.py",
+          "cedarfib/volume.py"
+        ],
+        "functions": [
+          "VolumeOwner",
+          "inspect"
+        ]
+      }
+    },
+    {
+      "id": "3-publish-fence",
+      "task_type": "功能优化",
+      "capability_family": "publish",
+      "subject": "基准发布",
+      "state": "同代竞争",
+      "invariant": "旧基准不能产生新代次",
+      "observable": "按目标地址事实守住既有发布",
+      "primary_mechanism": "batch_transaction",
+      "workflow_ids": [
+        "publish"
+      ],
+      "source_anchors": [
+        "cedarfib/volume.py",
+        "cedarfib/release.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/volume.py",
+          "cedarfib/release.py"
+        ],
+        "functions": [
+          "commit",
+          "parse_release"
+        ]
+      }
+    },
+    {
+      "id": "3-dual-stack",
+      "task_type": "功能优化",
+      "capability_family": "publish",
+      "subject": "双栈批",
+      "state": "IPv4 与 IPv6 混合",
+      "invariant": "两族规则同批生效但绝不串查",
+      "observable": "混合撤告和新增预览",
+      "primary_mechanism": "policy_rules",
+      "workflow_ids": [
+        "publish"
+      ],
+      "source_anchors": [
+        "cedarfib/release.py",
+        "cedarfib/prefix.py",
+        "cedarfib/forward.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/release.py",
+          "cedarfib/prefix.py",
+          "cedarfib/forward.py"
+        ],
+        "functions": [
+          "parse_release",
+          "parse_prefix",
+          "match"
+        ]
+      }
+    },
+    {
+      "id": "3-receipt-retry",
+      "task_type": "功能优化",
+      "capability_family": "receipt",
+      "subject": "持久回执",
+      "state": "基准已经推进",
+      "invariant": "同内容重试仍返回原代",
+      "observable": "重试时核对既有回执及作用范围",
+      "primary_mechanism": "idempotency",
+      "workflow_ids": [
+        "receipt"
+      ],
+      "source_anchors": [
+        "cedarfib/receipts.py",
+        "cedarfib/volume.py",
+        "cedarfib/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/receipts.py",
+          "cedarfib/volume.py",
+          "cedarfib/replay.py"
+        ],
+        "functions": [
+          "prior",
+          "commit",
+          "recover"
+        ]
+      }
+    },
+    {
+      "id": "3-receipt-collision",
+      "task_type": "功能优化",
+      "capability_family": "receipt",
+      "subject": "请求标识",
+      "state": "内容不一致",
+      "invariant": "异内容不能继承原请求身份",
+      "observable": "在请求复用冲突时比较两份有用证据",
+      "primary_mechanism": "error_propagation",
+      "workflow_ids": [
+        "receipt"
+      ],
+      "source_anchors": [
+        "cedarfib/receipts.py",
+        "cedarfib/volume.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/receipts.py",
+          "cedarfib/volume.py"
+        ],
+        "functions": [
+          "prior",
+          "receipt"
+        ]
+      }
+    },
+    {
+      "id": "3-ancestor",
+      "task_type": "功能优化",
+      "capability_family": "probe",
+      "subject": "地址命中",
+      "state": "更具体前缀撤告",
+      "invariant": "只回退同族仍有效的祖先",
+      "observable": "探查首选出口停用后的候选",
+      "primary_mechanism": "ranking_reorder",
+      "workflow_ids": [
+        "probe"
+      ],
+      "source_anchors": [
+        "cedarfib/forward.py",
+        "cedarfib/visibility.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/forward.py",
+          "cedarfib/visibility.py"
+        ],
+        "functions": [
+          "match",
+          "version"
+        ]
+      }
+    },
+    {
+      "id": "3-empty-cover",
+      "task_type": "功能优化",
+      "capability_family": "probe",
+      "subject": "无覆盖地址",
+      "state": "只有另一地址族默认路由",
+      "invariant": "默认路由不能跨地址族",
+      "observable": "让同批探查明确未覆盖和失效出口",
+      "primary_mechanism": "policy_rules",
+      "workflow_ids": [
+        "probe"
+      ],
+      "source_anchors": [
+        "cedarfib/prefix.py",
+        "cedarfib/forward.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/prefix.py",
+          "cedarfib/forward.py"
+        ],
+        "functions": [
+          "ancestors",
+          "probe"
+        ]
+      }
+    },
+    {
+      "id": "3-fixed-read",
+      "task_type": "功能优化",
+      "capability_family": "pin",
+      "subject": "读票",
+      "state": "当前卷已前进",
+      "invariant": "票仍解释原代次",
+      "observable": "限制同一代重复持票造成的预算占用",
+      "primary_mechanism": "snapshot_consistency",
+      "workflow_ids": [
+        "pin"
+      ],
+      "source_anchors": [
+        "cedarfib/tickets.py",
+        "cedarfib/volume.py",
+        "cedarfib/visibility.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/tickets.py",
+          "cedarfib/volume.py",
+          "cedarfib/visibility.py"
+        ],
+        "functions": [
+          "pin",
+          "view",
+          "ReadView"
+        ]
+      }
+    },
+    {
+      "id": "3-ticket-end",
+      "task_type": "功能优化",
+      "capability_family": "unpin",
+      "subject": "释放的票",
+      "state": "票已释放",
+      "invariant": "旧票不能开新查询，现行照常读",
+      "observable": "释放在途探查仍然可以完成",
+      "primary_mechanism": "resource_lifecycle",
+      "workflow_ids": [
+        "unpin"
+      ],
+      "source_anchors": [
+        "cedarfib/tickets.py",
+        "cedarfib/routes.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/tickets.py",
+          "cedarfib/routes.py"
+        ],
+        "functions": [
+          "release",
+          "probe"
+        ]
+      }
+    },
+    {
+      "id": "3-same-outlet",
+      "task_type": "功能优化",
+      "capability_family": "compare",
+      "subject": "对照样点",
+      "state": "继承不同前缀同出口",
+      "invariant": "前缀变化可和出口变化区分",
+      "observable": "对照给出同出口但回退路径变化",
+      "primary_mechanism": "lineage",
+      "workflow_ids": [
+        "compare"
+      ],
+      "source_anchors": [
+        "cedarfib/comparison.py",
+        "cedarfib/forward.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/comparison.py",
+          "cedarfib/forward.py"
+        ],
+        "functions": [
+          "compare",
+          "match"
+        ]
+      }
+    },
+    {
+      "id": "3-fixed-artifact",
+      "task_type": "功能优化",
+      "capability_family": "handoff",
+      "subject": "原票交付件",
+      "state": "线上撤告和压实完成",
+      "invariant": "固定表摘要保持稳定",
+      "observable": "续领同一代交付表",
+      "primary_mechanism": "export_freeze",
+      "workflow_ids": [
+        "handoff"
+      ],
+      "source_anchors": [
+        "cedarfib/exchange.py",
+        "cedarfib/visibility.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/exchange.py",
+          "cedarfib/visibility.py"
+        ],
+        "functions": [
+          "freeze",
+          "table"
+        ]
+      }
+    },
+    {
+      "id": "3-checked-artifact",
+      "task_type": "功能优化",
+      "capability_family": "verify",
+      "subject": "交付表字节",
+      "state": "内容被改且摘要未变",
+      "invariant": "损坏拒绝且卷不改变",
+      "observable": "交付核验按可见记录提供错误定位",
+      "primary_mechanism": "error_propagation",
+      "workflow_ids": [
+        "verify"
+      ],
+      "source_anchors": [
+        "cedarfib/exchange.py",
+        "cedarfib/encoding.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/exchange.py",
+          "cedarfib/encoding.py"
+        ],
+        "functions": [
+          "verify",
+          "fingerprint"
+        ]
+      }
+    },
+    {
+      "id": "3-flush-cut",
+      "task_type": "功能优化",
+      "capability_family": "checkpoint",
+      "subject": "刷段捕获水位",
+      "state": "后续写已到达",
+      "invariant": "新写不能随刷出旧水位被移除",
+      "observable": "刷段发布展示捕获水位与新增发布",
+      "primary_mechanism": "concurrency",
+      "workflow_ids": [
+        "checkpoint"
+      ],
+      "source_anchors": [
+        "cedarfib/volume.py",
+        "cedarfib/maintenance.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/volume.py",
+          "cedarfib/maintenance.py"
+        ],
+        "functions": [
+          "_install",
+          "checkpoint"
+        ]
+      }
+    },
+    {
+      "id": "3-clean-compaction",
+      "task_type": "功能优化",
+      "capability_family": "compact",
+      "subject": "层的墓碑",
+      "state": "多个段有同一前缀",
+      "invariant": "压实后不会复活较早记录",
+      "observable": "压实检查解释可用和应拒绝作业的状态",
+      "primary_mechanism": "delete_removal",
+      "workflow_ids": [
+        "compact"
+      ],
+      "source_anchors": [
+        "cedarfib/maintenance.py",
+        "cedarfib/visibility.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/maintenance.py",
+          "cedarfib/visibility.py"
+        ],
+        "functions": [
+          "compact",
+          "version"
+        ]
+      }
+    },
+    {
+      "id": "3-cut-tail",
+      "task_type": "功能优化",
+      "capability_family": "recovery",
+      "subject": "日志未完整尾部",
+      "state": "最后半帧",
+      "invariant": "完整回执与转发结果保留",
+      "observable": "启动给出恢复前后可验的出口样本",
+      "primary_mechanism": "recovery_rollback",
+      "workflow_ids": [
+        "recovery"
+      ],
+      "source_anchors": [
+        "cedarfib/frames.py",
+        "cedarfib/replay.py",
+        "cedarfib/journal.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/frames.py",
+          "cedarfib/replay.py",
+          "cedarfib/journal.py"
+        ],
+        "functions": [
+          "walk",
+          "recover",
+          "trim_tail"
+        ]
+      }
+    },
+    {
+      "id": "3-wrong-tail",
+      "task_type": "功能优化",
+      "capability_family": "recovery",
+      "subject": "完整但坏的日志帧",
+      "state": "完整记录校验错误",
+      "invariant": "禁止把损坏完整帧当作半帧",
+      "observable": "启动拒绝保留可审阅的完整错误上下文",
+      "primary_mechanism": "error_propagation",
+      "workflow_ids": [
+        "recovery"
+      ],
+      "source_anchors": [
+        "cedarfib/frames.py",
+        "cedarfib/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/frames.py",
+          "cedarfib/replay.py"
+        ],
+        "functions": [
+          "walk",
+          "recover"
+        ]
+      }
+    },
+    {
+      "id": "3-volume-owner",
+      "task_type": "功能优化",
+      "capability_family": "volume",
+      "subject": "卷写权",
+      "state": "已有运行实例持有",
+      "invariant": "不得启动第二个卷写者",
+      "observable": "在独占启动拒绝时单独显示卷和端口状态",
+      "primary_mechanism": "concurrency",
+      "workflow_ids": [
+        "volume"
+      ],
+      "source_anchors": [
+        "cedarfib/owner.py",
+        "cedarfib/volume.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/owner.py",
+          "cedarfib/volume.py"
+        ],
+        "functions": [
+          "VolumeOwner",
+          "inspect"
+        ]
+      }
+    },
+    {
+      "id": "4-publish-fence",
+      "task_type": "质量保障",
+      "capability_family": "publish",
+      "subject": "基准发布",
+      "state": "同代竞争",
+      "invariant": "旧基准不能产生新代次",
+      "observable": "用真实接口把此条件变成回归判据，验证过期 409 与代次不变",
+      "primary_mechanism": "batch_transaction",
+      "workflow_ids": [
+        "publish"
+      ],
+      "source_anchors": [
+        "cedarfib/volume.py",
+        "cedarfib/release.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/volume.py",
+          "cedarfib/release.py"
+        ],
+        "functions": [
+          "commit",
+          "parse_release"
+        ]
+      }
+    },
+    {
+      "id": "4-dual-stack",
+      "task_type": "质量保障",
+      "capability_family": "publish",
+      "subject": "双栈批",
+      "state": "IPv4 与 IPv6 混合",
+      "invariant": "两族规则同批生效但绝不串查",
+      "observable": "用真实接口把此条件变成回归判据，验证同一回执与两族各自出口",
+      "primary_mechanism": "policy_rules",
+      "workflow_ids": [
+        "publish"
+      ],
+      "source_anchors": [
+        "cedarfib/release.py",
+        "cedarfib/prefix.py",
+        "cedarfib/forward.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/release.py",
+          "cedarfib/prefix.py",
+          "cedarfib/forward.py"
+        ],
+        "functions": [
+          "parse_release",
+          "parse_prefix",
+          "match"
+        ]
+      }
+    },
+    {
+      "id": "4-receipt-retry",
+      "task_type": "质量保障",
+      "capability_family": "receipt",
+      "subject": "持久回执",
+      "state": "基准已经推进",
+      "invariant": "同内容重试仍返回原代",
+      "observable": "用真实接口把此条件变成回归判据，验证重试标记且没有多一代",
+      "primary_mechanism": "idempotency",
+      "workflow_ids": [
+        "receipt"
+      ],
+      "source_anchors": [
+        "cedarfib/receipts.py",
+        "cedarfib/volume.py",
+        "cedarfib/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/receipts.py",
+          "cedarfib/volume.py",
+          "cedarfib/replay.py"
+        ],
+        "functions": [
+          "prior",
+          "commit",
+          "recover"
+        ]
+      }
+    },
+    {
+      "id": "4-receipt-collision",
+      "task_type": "质量保障",
+      "capability_family": "receipt",
+      "subject": "请求标识",
+      "state": "内容不一致",
+      "invariant": "异内容不能继承原请求身份",
+      "observable": "用真实接口把此条件变成回归判据，验证409 可回查原收据",
+      "primary_mechanism": "error_propagation",
+      "workflow_ids": [
+        "receipt"
+      ],
+      "source_anchors": [
+        "cedarfib/receipts.py",
+        "cedarfib/volume.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/receipts.py",
+          "cedarfib/volume.py"
+        ],
+        "functions": [
+          "prior",
+          "receipt"
+        ]
+      }
+    },
+    {
+      "id": "4-ancestor",
+      "task_type": "质量保障",
+      "capability_family": "probe",
+      "subject": "地址命中",
+      "state": "更具体前缀撤告",
+      "invariant": "只回退同族仍有效的祖先",
+      "observable": "用真实接口把此条件变成回归判据，验证旧 flint 现行 amber",
+      "primary_mechanism": "ranking_reorder",
+      "workflow_ids": [
+        "probe"
+      ],
+      "source_anchors": [
+        "cedarfib/forward.py",
+        "cedarfib/visibility.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/forward.py",
+          "cedarfib/visibility.py"
+        ],
+        "functions": [
+          "match",
+          "version"
+        ]
+      }
+    },
+    {
+      "id": "4-empty-cover",
+      "task_type": "质量保障",
+      "capability_family": "probe",
+      "subject": "无覆盖地址",
+      "state": "只有另一地址族默认路由",
+      "invariant": "默认路由不能跨地址族",
+      "observable": "用真实接口把此条件变成回归判据，验证IPv6 返回空命中",
+      "primary_mechanism": "policy_rules",
+      "workflow_ids": [
+        "probe"
+      ],
+      "source_anchors": [
+        "cedarfib/prefix.py",
+        "cedarfib/forward.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/prefix.py",
+          "cedarfib/forward.py"
+        ],
+        "functions": [
+          "ancestors",
+          "probe"
+        ]
+      }
+    },
+    {
+      "id": "4-fixed-read",
+      "task_type": "质量保障",
+      "capability_family": "pin",
+      "subject": "读票",
+      "state": "当前卷已前进",
+      "invariant": "票仍解释原代次",
+      "observable": "用真实接口把此条件变成回归判据，验证同地址两票得到不同出口",
+      "primary_mechanism": "snapshot_consistency",
+      "workflow_ids": [
+        "pin"
+      ],
+      "source_anchors": [
+        "cedarfib/tickets.py",
+        "cedarfib/volume.py",
+        "cedarfib/visibility.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/tickets.py",
+          "cedarfib/volume.py",
+          "cedarfib/visibility.py"
+        ],
+        "functions": [
+          "pin",
+          "view",
+          "ReadView"
+        ]
+      }
+    },
+    {
+      "id": "4-ticket-end",
+      "task_type": "质量保障",
+      "capability_family": "unpin",
+      "subject": "释放的票",
+      "state": "票已释放",
+      "invariant": "旧票不能开新查询，现行照常读",
+      "observable": "用真实接口把此条件变成回归判据，验证同地址旧票 404 现行 200",
+      "primary_mechanism": "resource_lifecycle",
+      "workflow_ids": [
+        "unpin"
+      ],
+      "source_anchors": [
+        "cedarfib/tickets.py",
+        "cedarfib/routes.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/tickets.py",
+          "cedarfib/routes.py"
+        ],
+        "functions": [
+          "release",
+          "probe"
+        ]
+      }
+    },
+    {
+      "id": "4-same-outlet",
+      "task_type": "质量保障",
+      "capability_family": "compare",
+      "subject": "对照样点",
+      "state": "继承不同前缀同出口",
+      "invariant": "前缀变化可和出口变化区分",
+      "observable": "用真实接口把此条件变成回归判据，验证coverage 对比 outlet",
+      "primary_mechanism": "lineage",
+      "workflow_ids": [
+        "compare"
+      ],
+      "source_anchors": [
+        "cedarfib/comparison.py",
+        "cedarfib/forward.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/comparison.py",
+          "cedarfib/forward.py"
+        ],
+        "functions": [
+          "compare",
+          "match"
+        ]
+      }
+    },
+    {
+      "id": "4-fixed-artifact",
+      "task_type": "质量保障",
+      "capability_family": "handoff",
+      "subject": "原票交付件",
+      "state": "线上撤告和压实完成",
+      "invariant": "固定表摘要保持稳定",
+      "observable": "用真实接口把此条件变成回归判据，验证旧表六行现行五行",
+      "primary_mechanism": "export_freeze",
+      "workflow_ids": [
+        "handoff"
+      ],
+      "source_anchors": [
+        "cedarfib/exchange.py",
+        "cedarfib/visibility.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/exchange.py",
+          "cedarfib/visibility.py"
+        ],
+        "functions": [
+          "freeze",
+          "table"
+        ]
+      }
+    },
+    {
+      "id": "4-checked-artifact",
+      "task_type": "质量保障",
+      "capability_family": "verify",
+      "subject": "交付表字节",
+      "state": "内容被改且摘要未变",
+      "invariant": "损坏拒绝且卷不改变",
+      "observable": "用真实接口把此条件变成回归判据，验证核验 422 后正常探查",
+      "primary_mechanism": "error_propagation",
+      "workflow_ids": [
+        "verify"
+      ],
+      "source_anchors": [
+        "cedarfib/exchange.py",
+        "cedarfib/encoding.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/exchange.py",
+          "cedarfib/encoding.py"
+        ],
+        "functions": [
+          "verify",
+          "fingerprint"
+        ]
+      }
+    },
+    {
+      "id": "4-flush-cut",
+      "task_type": "质量保障",
+      "capability_family": "checkpoint",
+      "subject": "刷段捕获水位",
+      "state": "后续写已到达",
+      "invariant": "新写不能随刷出旧水位被移除",
+      "observable": "用真实接口把此条件变成回归判据，验证已刷代次落后于可读现行",
+      "primary_mechanism": "concurrency",
+      "workflow_ids": [
+        "checkpoint"
+      ],
+      "source_anchors": [
+        "cedarfib/volume.py",
+        "cedarfib/maintenance.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/volume.py",
+          "cedarfib/maintenance.py"
+        ],
+        "functions": [
+          "_install",
+          "checkpoint"
+        ]
+      }
+    },
+    {
+      "id": "4-clean-compaction",
+      "task_type": "质量保障",
+      "capability_family": "compact",
+      "subject": "层的墓碑",
+      "state": "多个段有同一前缀",
+      "invariant": "压实后不会复活较早记录",
+      "observable": "用真实接口把此条件变成回归判据，验证压实后出口一致且移除两旧段",
+      "primary_mechanism": "delete_removal",
+      "workflow_ids": [
+        "compact"
+      ],
+      "source_anchors": [
+        "cedarfib/maintenance.py",
+        "cedarfib/visibility.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/maintenance.py",
+          "cedarfib/visibility.py"
+        ],
+        "functions": [
+          "compact",
+          "version"
+        ]
+      }
+    },
+    {
+      "id": "4-cut-tail",
+      "task_type": "质量保障",
+      "capability_family": "recovery",
+      "subject": "日志未完整尾部",
+      "state": "最后半帧",
+      "invariant": "完整回执与转发结果保留",
+      "observable": "用真实接口把此条件变成回归判据，验证清理字节、二启一致",
+      "primary_mechanism": "recovery_rollback",
+      "workflow_ids": [
+        "recovery"
+      ],
+      "source_anchors": [
+        "cedarfib/frames.py",
+        "cedarfib/replay.py",
+        "cedarfib/journal.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/frames.py",
+          "cedarfib/replay.py",
+          "cedarfib/journal.py"
+        ],
+        "functions": [
+          "walk",
+          "recover",
+          "trim_tail"
+        ]
+      }
+    },
+    {
+      "id": "4-wrong-tail",
+      "task_type": "质量保障",
+      "capability_family": "recovery",
+      "subject": "完整但坏的日志帧",
+      "state": "完整记录校验错误",
+      "invariant": "禁止把损坏完整帧当作半帧",
+      "observable": "用真实接口把此条件变成回归判据，验证带启动故障且文件不被清理",
+      "primary_mechanism": "error_propagation",
+      "workflow_ids": [
+        "recovery"
+      ],
+      "source_anchors": [
+        "cedarfib/frames.py",
+        "cedarfib/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/frames.py",
+          "cedarfib/replay.py"
+        ],
+        "functions": [
+          "walk",
+          "recover"
+        ]
+      }
+    },
+    {
+      "id": "4-volume-owner",
+      "task_type": "质量保障",
+      "capability_family": "volume",
+      "subject": "卷写权",
+      "state": "已有运行实例持有",
+      "invariant": "不得启动第二个卷写者",
+      "observable": "用真实接口把此条件变成回归判据，验证第二进程退出而原实例继续查询",
+      "primary_mechanism": "concurrency",
+      "workflow_ids": [
+        "volume"
+      ],
+      "source_anchors": [
+        "cedarfib/owner.py",
+        "cedarfib/volume.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/owner.py",
+          "cedarfib/volume.py"
+        ],
+        "functions": [
+          "VolumeOwner",
+          "inspect"
+        ]
+      }
+    },
+    {
+      "id": "5-publish-fence",
+      "task_type": "项目维护",
+      "capability_family": "publish",
+      "subject": "基准发布",
+      "state": "同代竞争",
+      "invariant": "旧基准不能产生新代次",
+      "observable": "维护对发布、接收及恢复的公开状态说明，独立复核过期 409 与代次不变",
+      "primary_mechanism": "batch_transaction",
+      "workflow_ids": [
+        "publish"
+      ],
+      "source_anchors": [
+        "cedarfib/volume.py",
+        "cedarfib/release.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/volume.py",
+          "cedarfib/release.py"
+        ],
+        "functions": [
+          "commit",
+          "parse_release"
+        ]
+      }
+    },
+    {
+      "id": "5-dual-stack",
+      "task_type": "项目维护",
+      "capability_family": "publish",
+      "subject": "双栈批",
+      "state": "IPv4 与 IPv6 混合",
+      "invariant": "两族规则同批生效但绝不串查",
+      "observable": "维护对发布、接收及恢复的公开状态说明，独立复核同一回执与两族各自出口",
+      "primary_mechanism": "policy_rules",
+      "workflow_ids": [
+        "publish"
+      ],
+      "source_anchors": [
+        "cedarfib/release.py",
+        "cedarfib/prefix.py",
+        "cedarfib/forward.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/release.py",
+          "cedarfib/prefix.py",
+          "cedarfib/forward.py"
+        ],
+        "functions": [
+          "parse_release",
+          "parse_prefix",
+          "match"
+        ]
+      }
+    },
+    {
+      "id": "5-receipt-retry",
+      "task_type": "项目维护",
+      "capability_family": "receipt",
+      "subject": "持久回执",
+      "state": "基准已经推进",
+      "invariant": "同内容重试仍返回原代",
+      "observable": "维护对发布、接收及恢复的公开状态说明，独立复核重试标记且没有多一代",
+      "primary_mechanism": "idempotency",
+      "workflow_ids": [
+        "receipt"
+      ],
+      "source_anchors": [
+        "cedarfib/receipts.py",
+        "cedarfib/volume.py",
+        "cedarfib/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/receipts.py",
+          "cedarfib/volume.py",
+          "cedarfib/replay.py"
+        ],
+        "functions": [
+          "prior",
+          "commit",
+          "recover"
+        ]
+      }
+    },
+    {
+      "id": "5-receipt-collision",
+      "task_type": "项目维护",
+      "capability_family": "receipt",
+      "subject": "请求标识",
+      "state": "内容不一致",
+      "invariant": "异内容不能继承原请求身份",
+      "observable": "维护对发布、接收及恢复的公开状态说明，独立复核409 可回查原收据",
+      "primary_mechanism": "error_propagation",
+      "workflow_ids": [
+        "receipt"
+      ],
+      "source_anchors": [
+        "cedarfib/receipts.py",
+        "cedarfib/volume.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/receipts.py",
+          "cedarfib/volume.py"
+        ],
+        "functions": [
+          "prior",
+          "receipt"
+        ]
+      }
+    },
+    {
+      "id": "5-ancestor",
+      "task_type": "项目维护",
+      "capability_family": "probe",
+      "subject": "地址命中",
+      "state": "更具体前缀撤告",
+      "invariant": "只回退同族仍有效的祖先",
+      "observable": "维护对发布、接收及恢复的公开状态说明，独立复核旧 flint 现行 amber",
+      "primary_mechanism": "ranking_reorder",
+      "workflow_ids": [
+        "probe"
+      ],
+      "source_anchors": [
+        "cedarfib/forward.py",
+        "cedarfib/visibility.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/forward.py",
+          "cedarfib/visibility.py"
+        ],
+        "functions": [
+          "match",
+          "version"
+        ]
+      }
+    },
+    {
+      "id": "5-empty-cover",
+      "task_type": "项目维护",
+      "capability_family": "probe",
+      "subject": "无覆盖地址",
+      "state": "只有另一地址族默认路由",
+      "invariant": "默认路由不能跨地址族",
+      "observable": "维护对发布、接收及恢复的公开状态说明，独立复核IPv6 返回空命中",
+      "primary_mechanism": "policy_rules",
+      "workflow_ids": [
+        "probe"
+      ],
+      "source_anchors": [
+        "cedarfib/prefix.py",
+        "cedarfib/forward.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/prefix.py",
+          "cedarfib/forward.py"
+        ],
+        "functions": [
+          "ancestors",
+          "probe"
+        ]
+      }
+    },
+    {
+      "id": "5-fixed-read",
+      "task_type": "项目维护",
+      "capability_family": "pin",
+      "subject": "读票",
+      "state": "当前卷已前进",
+      "invariant": "票仍解释原代次",
+      "observable": "维护对发布、接收及恢复的公开状态说明，独立复核同地址两票得到不同出口",
+      "primary_mechanism": "snapshot_consistency",
+      "workflow_ids": [
+        "pin"
+      ],
+      "source_anchors": [
+        "cedarfib/tickets.py",
+        "cedarfib/volume.py",
+        "cedarfib/visibility.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/tickets.py",
+          "cedarfib/volume.py",
+          "cedarfib/visibility.py"
+        ],
+        "functions": [
+          "pin",
+          "view",
+          "ReadView"
+        ]
+      }
+    },
+    {
+      "id": "5-ticket-end",
+      "task_type": "项目维护",
+      "capability_family": "unpin",
+      "subject": "释放的票",
+      "state": "票已释放",
+      "invariant": "旧票不能开新查询，现行照常读",
+      "observable": "维护对发布、接收及恢复的公开状态说明，独立复核同地址旧票 404 现行 200",
+      "primary_mechanism": "resource_lifecycle",
+      "workflow_ids": [
+        "unpin"
+      ],
+      "source_anchors": [
+        "cedarfib/tickets.py",
+        "cedarfib/routes.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/tickets.py",
+          "cedarfib/routes.py"
+        ],
+        "functions": [
+          "release",
+          "probe"
+        ]
+      }
+    },
+    {
+      "id": "5-same-outlet",
+      "task_type": "项目维护",
+      "capability_family": "compare",
+      "subject": "对照样点",
+      "state": "继承不同前缀同出口",
+      "invariant": "前缀变化可和出口变化区分",
+      "observable": "维护对发布、接收及恢复的公开状态说明，独立复核coverage 对比 outlet",
+      "primary_mechanism": "lineage",
+      "workflow_ids": [
+        "compare"
+      ],
+      "source_anchors": [
+        "cedarfib/comparison.py",
+        "cedarfib/forward.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/comparison.py",
+          "cedarfib/forward.py"
+        ],
+        "functions": [
+          "compare",
+          "match"
+        ]
+      }
+    },
+    {
+      "id": "5-fixed-artifact",
+      "task_type": "项目维护",
+      "capability_family": "handoff",
+      "subject": "原票交付件",
+      "state": "线上撤告和压实完成",
+      "invariant": "固定表摘要保持稳定",
+      "observable": "维护对发布、接收及恢复的公开状态说明，独立复核旧表六行现行五行",
+      "primary_mechanism": "export_freeze",
+      "workflow_ids": [
+        "handoff"
+      ],
+      "source_anchors": [
+        "cedarfib/exchange.py",
+        "cedarfib/visibility.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/exchange.py",
+          "cedarfib/visibility.py"
+        ],
+        "functions": [
+          "freeze",
+          "table"
+        ]
+      }
+    },
+    {
+      "id": "5-checked-artifact",
+      "task_type": "项目维护",
+      "capability_family": "verify",
+      "subject": "交付表字节",
+      "state": "内容被改且摘要未变",
+      "invariant": "损坏拒绝且卷不改变",
+      "observable": "维护对发布、接收及恢复的公开状态说明，独立复核核验 422 后正常探查",
+      "primary_mechanism": "error_propagation",
+      "workflow_ids": [
+        "verify"
+      ],
+      "source_anchors": [
+        "cedarfib/exchange.py",
+        "cedarfib/encoding.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/exchange.py",
+          "cedarfib/encoding.py"
+        ],
+        "functions": [
+          "verify",
+          "fingerprint"
+        ]
+      }
+    },
+    {
+      "id": "5-flush-cut",
+      "task_type": "项目维护",
+      "capability_family": "checkpoint",
+      "subject": "刷段捕获水位",
+      "state": "后续写已到达",
+      "invariant": "新写不能随刷出旧水位被移除",
+      "observable": "维护对发布、接收及恢复的公开状态说明，独立复核已刷代次落后于可读现行",
+      "primary_mechanism": "concurrency",
+      "workflow_ids": [
+        "checkpoint"
+      ],
+      "source_anchors": [
+        "cedarfib/volume.py",
+        "cedarfib/maintenance.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/volume.py",
+          "cedarfib/maintenance.py"
+        ],
+        "functions": [
+          "_install",
+          "checkpoint"
+        ]
+      }
+    },
+    {
+      "id": "5-clean-compaction",
+      "task_type": "项目维护",
+      "capability_family": "compact",
+      "subject": "层的墓碑",
+      "state": "多个段有同一前缀",
+      "invariant": "压实后不会复活较早记录",
+      "observable": "维护对发布、接收及恢复的公开状态说明，独立复核压实后出口一致且移除两旧段",
+      "primary_mechanism": "delete_removal",
+      "workflow_ids": [
+        "compact"
+      ],
+      "source_anchors": [
+        "cedarfib/maintenance.py",
+        "cedarfib/visibility.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/maintenance.py",
+          "cedarfib/visibility.py"
+        ],
+        "functions": [
+          "compact",
+          "version"
+        ]
+      }
+    },
+    {
+      "id": "5-cut-tail",
+      "task_type": "项目维护",
+      "capability_family": "recovery",
+      "subject": "日志未完整尾部",
+      "state": "最后半帧",
+      "invariant": "完整回执与转发结果保留",
+      "observable": "维护对发布、接收及恢复的公开状态说明，独立复核清理字节、二启一致",
+      "primary_mechanism": "recovery_rollback",
+      "workflow_ids": [
+        "recovery"
+      ],
+      "source_anchors": [
+        "cedarfib/frames.py",
+        "cedarfib/replay.py",
+        "cedarfib/journal.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/frames.py",
+          "cedarfib/replay.py",
+          "cedarfib/journal.py"
+        ],
+        "functions": [
+          "walk",
+          "recover",
+          "trim_tail"
+        ]
+      }
+    },
+    {
+      "id": "5-wrong-tail",
+      "task_type": "项目维护",
+      "capability_family": "recovery",
+      "subject": "完整但坏的日志帧",
+      "state": "完整记录校验错误",
+      "invariant": "禁止把损坏完整帧当作半帧",
+      "observable": "维护对发布、接收及恢复的公开状态说明，独立复核带启动故障且文件不被清理",
+      "primary_mechanism": "error_propagation",
+      "workflow_ids": [
+        "recovery"
+      ],
+      "source_anchors": [
+        "cedarfib/frames.py",
+        "cedarfib/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/frames.py",
+          "cedarfib/replay.py"
+        ],
+        "functions": [
+          "walk",
+          "recover"
+        ]
+      }
+    },
+    {
+      "id": "5-volume-owner",
+      "task_type": "项目维护",
+      "capability_family": "volume",
+      "subject": "卷写权",
+      "state": "已有运行实例持有",
+      "invariant": "不得启动第二个卷写者",
+      "observable": "维护对发布、接收及恢复的公开状态说明，独立复核第二进程退出而原实例继续查询",
+      "primary_mechanism": "concurrency",
+      "workflow_ids": [
+        "volume"
+      ],
+      "source_anchors": [
+        "cedarfib/owner.py",
+        "cedarfib/volume.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/owner.py",
+          "cedarfib/volume.py"
+        ],
+        "functions": [
+          "VolumeOwner",
+          "inspect"
+        ]
+      }
+    },
+    {
+      "id": "6-publish-fence",
+      "task_type": "技术讨论",
+      "capability_family": "publish",
+      "subject": "基准发布",
+      "state": "同代竞争",
+      "invariant": "旧基准不能产生新代次",
+      "observable": "评估给这一事实保留证据的代价，分析过期 409 与代次不变",
+      "primary_mechanism": "batch_transaction",
+      "workflow_ids": [
+        "publish"
+      ],
+      "source_anchors": [
+        "cedarfib/volume.py",
+        "cedarfib/release.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/volume.py",
+          "cedarfib/release.py"
+        ],
+        "functions": [
+          "commit",
+          "parse_release"
+        ]
+      }
+    },
+    {
+      "id": "6-dual-stack",
+      "task_type": "技术讨论",
+      "capability_family": "publish",
+      "subject": "双栈批",
+      "state": "IPv4 与 IPv6 混合",
+      "invariant": "两族规则同批生效但绝不串查",
+      "observable": "评估给这一事实保留证据的代价，分析同一回执与两族各自出口",
+      "primary_mechanism": "policy_rules",
+      "workflow_ids": [
+        "publish"
+      ],
+      "source_anchors": [
+        "cedarfib/release.py",
+        "cedarfib/prefix.py",
+        "cedarfib/forward.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/release.py",
+          "cedarfib/prefix.py",
+          "cedarfib/forward.py"
+        ],
+        "functions": [
+          "parse_release",
+          "parse_prefix",
+          "match"
+        ]
+      }
+    },
+    {
+      "id": "6-receipt-retry",
+      "task_type": "技术讨论",
+      "capability_family": "receipt",
+      "subject": "持久回执",
+      "state": "基准已经推进",
+      "invariant": "同内容重试仍返回原代",
+      "observable": "评估给这一事实保留证据的代价，分析重试标记且没有多一代",
+      "primary_mechanism": "idempotency",
+      "workflow_ids": [
+        "receipt"
+      ],
+      "source_anchors": [
+        "cedarfib/receipts.py",
+        "cedarfib/volume.py",
+        "cedarfib/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/receipts.py",
+          "cedarfib/volume.py",
+          "cedarfib/replay.py"
+        ],
+        "functions": [
+          "prior",
+          "commit",
+          "recover"
+        ]
+      }
+    },
+    {
+      "id": "6-receipt-collision",
+      "task_type": "技术讨论",
+      "capability_family": "receipt",
+      "subject": "请求标识",
+      "state": "内容不一致",
+      "invariant": "异内容不能继承原请求身份",
+      "observable": "评估给这一事实保留证据的代价，分析409 可回查原收据",
+      "primary_mechanism": "error_propagation",
+      "workflow_ids": [
+        "receipt"
+      ],
+      "source_anchors": [
+        "cedarfib/receipts.py",
+        "cedarfib/volume.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/receipts.py",
+          "cedarfib/volume.py"
+        ],
+        "functions": [
+          "prior",
+          "receipt"
+        ]
+      }
+    },
+    {
+      "id": "6-ancestor",
+      "task_type": "技术讨论",
+      "capability_family": "probe",
+      "subject": "地址命中",
+      "state": "更具体前缀撤告",
+      "invariant": "只回退同族仍有效的祖先",
+      "observable": "评估给这一事实保留证据的代价，分析旧 flint 现行 amber",
+      "primary_mechanism": "ranking_reorder",
+      "workflow_ids": [
+        "probe"
+      ],
+      "source_anchors": [
+        "cedarfib/forward.py",
+        "cedarfib/visibility.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/forward.py",
+          "cedarfib/visibility.py"
+        ],
+        "functions": [
+          "match",
+          "version"
+        ]
+      }
+    },
+    {
+      "id": "6-empty-cover",
+      "task_type": "技术讨论",
+      "capability_family": "probe",
+      "subject": "无覆盖地址",
+      "state": "只有另一地址族默认路由",
+      "invariant": "默认路由不能跨地址族",
+      "observable": "评估给这一事实保留证据的代价，分析IPv6 返回空命中",
+      "primary_mechanism": "policy_rules",
+      "workflow_ids": [
+        "probe"
+      ],
+      "source_anchors": [
+        "cedarfib/prefix.py",
+        "cedarfib/forward.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/prefix.py",
+          "cedarfib/forward.py"
+        ],
+        "functions": [
+          "ancestors",
+          "probe"
+        ]
+      }
+    },
+    {
+      "id": "6-fixed-read",
+      "task_type": "技术讨论",
+      "capability_family": "pin",
+      "subject": "读票",
+      "state": "当前卷已前进",
+      "invariant": "票仍解释原代次",
+      "observable": "评估给这一事实保留证据的代价，分析同地址两票得到不同出口",
+      "primary_mechanism": "snapshot_consistency",
+      "workflow_ids": [
+        "pin"
+      ],
+      "source_anchors": [
+        "cedarfib/tickets.py",
+        "cedarfib/volume.py",
+        "cedarfib/visibility.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/tickets.py",
+          "cedarfib/volume.py",
+          "cedarfib/visibility.py"
+        ],
+        "functions": [
+          "pin",
+          "view",
+          "ReadView"
+        ]
+      }
+    },
+    {
+      "id": "6-ticket-end",
+      "task_type": "技术讨论",
+      "capability_family": "unpin",
+      "subject": "释放的票",
+      "state": "票已释放",
+      "invariant": "旧票不能开新查询，现行照常读",
+      "observable": "评估给这一事实保留证据的代价，分析同地址旧票 404 现行 200",
+      "primary_mechanism": "resource_lifecycle",
+      "workflow_ids": [
+        "unpin"
+      ],
+      "source_anchors": [
+        "cedarfib/tickets.py",
+        "cedarfib/routes.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/tickets.py",
+          "cedarfib/routes.py"
+        ],
+        "functions": [
+          "release",
+          "probe"
+        ]
+      }
+    },
+    {
+      "id": "6-same-outlet",
+      "task_type": "技术讨论",
+      "capability_family": "compare",
+      "subject": "对照样点",
+      "state": "继承不同前缀同出口",
+      "invariant": "前缀变化可和出口变化区分",
+      "observable": "评估给这一事实保留证据的代价，分析coverage 对比 outlet",
+      "primary_mechanism": "lineage",
+      "workflow_ids": [
+        "compare"
+      ],
+      "source_anchors": [
+        "cedarfib/comparison.py",
+        "cedarfib/forward.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/comparison.py",
+          "cedarfib/forward.py"
+        ],
+        "functions": [
+          "compare",
+          "match"
+        ]
+      }
+    },
+    {
+      "id": "6-fixed-artifact",
+      "task_type": "技术讨论",
+      "capability_family": "handoff",
+      "subject": "原票交付件",
+      "state": "线上撤告和压实完成",
+      "invariant": "固定表摘要保持稳定",
+      "observable": "评估给这一事实保留证据的代价，分析旧表六行现行五行",
+      "primary_mechanism": "export_freeze",
+      "workflow_ids": [
+        "handoff"
+      ],
+      "source_anchors": [
+        "cedarfib/exchange.py",
+        "cedarfib/visibility.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/exchange.py",
+          "cedarfib/visibility.py"
+        ],
+        "functions": [
+          "freeze",
+          "table"
+        ]
+      }
+    },
+    {
+      "id": "6-checked-artifact",
+      "task_type": "技术讨论",
+      "capability_family": "verify",
+      "subject": "交付表字节",
+      "state": "内容被改且摘要未变",
+      "invariant": "损坏拒绝且卷不改变",
+      "observable": "评估给这一事实保留证据的代价，分析核验 422 后正常探查",
+      "primary_mechanism": "error_propagation",
+      "workflow_ids": [
+        "verify"
+      ],
+      "source_anchors": [
+        "cedarfib/exchange.py",
+        "cedarfib/encoding.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/exchange.py",
+          "cedarfib/encoding.py"
+        ],
+        "functions": [
+          "verify",
+          "fingerprint"
+        ]
+      }
+    },
+    {
+      "id": "6-flush-cut",
+      "task_type": "技术讨论",
+      "capability_family": "checkpoint",
+      "subject": "刷段捕获水位",
+      "state": "后续写已到达",
+      "invariant": "新写不能随刷出旧水位被移除",
+      "observable": "评估给这一事实保留证据的代价，分析已刷代次落后于可读现行",
+      "primary_mechanism": "concurrency",
+      "workflow_ids": [
+        "checkpoint"
+      ],
+      "source_anchors": [
+        "cedarfib/volume.py",
+        "cedarfib/maintenance.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/volume.py",
+          "cedarfib/maintenance.py"
+        ],
+        "functions": [
+          "_install",
+          "checkpoint"
+        ]
+      }
+    },
+    {
+      "id": "6-clean-compaction",
+      "task_type": "技术讨论",
+      "capability_family": "compact",
+      "subject": "层的墓碑",
+      "state": "多个段有同一前缀",
+      "invariant": "压实后不会复活较早记录",
+      "observable": "评估给这一事实保留证据的代价，分析压实后出口一致且移除两旧段",
+      "primary_mechanism": "delete_removal",
+      "workflow_ids": [
+        "compact"
+      ],
+      "source_anchors": [
+        "cedarfib/maintenance.py",
+        "cedarfib/visibility.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/maintenance.py",
+          "cedarfib/visibility.py"
+        ],
+        "functions": [
+          "compact",
+          "version"
+        ]
+      }
+    },
+    {
+      "id": "6-cut-tail",
+      "task_type": "技术讨论",
+      "capability_family": "recovery",
+      "subject": "日志未完整尾部",
+      "state": "最后半帧",
+      "invariant": "完整回执与转发结果保留",
+      "observable": "评估给这一事实保留证据的代价，分析清理字节、二启一致",
+      "primary_mechanism": "recovery_rollback",
+      "workflow_ids": [
+        "recovery"
+      ],
+      "source_anchors": [
+        "cedarfib/frames.py",
+        "cedarfib/replay.py",
+        "cedarfib/journal.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/frames.py",
+          "cedarfib/replay.py",
+          "cedarfib/journal.py"
+        ],
+        "functions": [
+          "walk",
+          "recover",
+          "trim_tail"
+        ]
+      }
+    },
+    {
+      "id": "6-wrong-tail",
+      "task_type": "技术讨论",
+      "capability_family": "recovery",
+      "subject": "完整但坏的日志帧",
+      "state": "完整记录校验错误",
+      "invariant": "禁止把损坏完整帧当作半帧",
+      "observable": "评估给这一事实保留证据的代价，分析带启动故障且文件不被清理",
+      "primary_mechanism": "error_propagation",
+      "workflow_ids": [
+        "recovery"
+      ],
+      "source_anchors": [
+        "cedarfib/frames.py",
+        "cedarfib/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/frames.py",
+          "cedarfib/replay.py"
+        ],
+        "functions": [
+          "walk",
+          "recover"
+        ]
+      }
+    },
+    {
+      "id": "6-volume-owner",
+      "task_type": "技术讨论",
+      "capability_family": "volume",
+      "subject": "卷写权",
+      "state": "已有运行实例持有",
+      "invariant": "不得启动第二个卷写者",
+      "observable": "评估给这一事实保留证据的代价，分析第二进程退出而原实例继续查询",
+      "primary_mechanism": "concurrency",
+      "workflow_ids": [
+        "volume"
+      ],
+      "source_anchors": [
+        "cedarfib/owner.py",
+        "cedarfib/volume.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/owner.py",
+          "cedarfib/volume.py"
+        ],
+        "functions": [
+          "VolumeOwner",
+          "inspect"
+        ]
+      }
+    },
+    {
+      "id": "7-publish-fence",
+      "task_type": "问题排查与诊断",
+      "capability_family": "publish",
+      "subject": "基准发布",
+      "state": "同代竞争",
+      "invariant": "旧基准不能产生新代次",
+      "observable": "以对比卷和原入口查清可见影响，确认过期 409 与代次不变",
+      "primary_mechanism": "batch_transaction",
+      "workflow_ids": [
+        "publish"
+      ],
+      "source_anchors": [
+        "cedarfib/volume.py",
+        "cedarfib/release.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/volume.py",
+          "cedarfib/release.py"
+        ],
+        "functions": [
+          "commit",
+          "parse_release"
+        ]
+      }
+    },
+    {
+      "id": "7-dual-stack",
+      "task_type": "问题排查与诊断",
+      "capability_family": "publish",
+      "subject": "双栈批",
+      "state": "IPv4 与 IPv6 混合",
+      "invariant": "两族规则同批生效但绝不串查",
+      "observable": "以对比卷和原入口查清可见影响，确认同一回执与两族各自出口",
+      "primary_mechanism": "policy_rules",
+      "workflow_ids": [
+        "publish"
+      ],
+      "source_anchors": [
+        "cedarfib/release.py",
+        "cedarfib/prefix.py",
+        "cedarfib/forward.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/release.py",
+          "cedarfib/prefix.py",
+          "cedarfib/forward.py"
+        ],
+        "functions": [
+          "parse_release",
+          "parse_prefix",
+          "match"
+        ]
+      }
+    },
+    {
+      "id": "7-receipt-retry",
+      "task_type": "问题排查与诊断",
+      "capability_family": "receipt",
+      "subject": "持久回执",
+      "state": "基准已经推进",
+      "invariant": "同内容重试仍返回原代",
+      "observable": "以对比卷和原入口查清可见影响，确认重试标记且没有多一代",
+      "primary_mechanism": "idempotency",
+      "workflow_ids": [
+        "receipt"
+      ],
+      "source_anchors": [
+        "cedarfib/receipts.py",
+        "cedarfib/volume.py",
+        "cedarfib/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/receipts.py",
+          "cedarfib/volume.py",
+          "cedarfib/replay.py"
+        ],
+        "functions": [
+          "prior",
+          "commit",
+          "recover"
+        ]
+      }
+    },
+    {
+      "id": "7-receipt-collision",
+      "task_type": "问题排查与诊断",
+      "capability_family": "receipt",
+      "subject": "请求标识",
+      "state": "内容不一致",
+      "invariant": "异内容不能继承原请求身份",
+      "observable": "以对比卷和原入口查清可见影响，确认409 可回查原收据",
+      "primary_mechanism": "error_propagation",
+      "workflow_ids": [
+        "receipt"
+      ],
+      "source_anchors": [
+        "cedarfib/receipts.py",
+        "cedarfib/volume.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/receipts.py",
+          "cedarfib/volume.py"
+        ],
+        "functions": [
+          "prior",
+          "receipt"
+        ]
+      }
+    },
+    {
+      "id": "7-ancestor",
+      "task_type": "问题排查与诊断",
+      "capability_family": "probe",
+      "subject": "地址命中",
+      "state": "更具体前缀撤告",
+      "invariant": "只回退同族仍有效的祖先",
+      "observable": "以对比卷和原入口查清可见影响，确认旧 flint 现行 amber",
+      "primary_mechanism": "ranking_reorder",
+      "workflow_ids": [
+        "probe"
+      ],
+      "source_anchors": [
+        "cedarfib/forward.py",
+        "cedarfib/visibility.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/forward.py",
+          "cedarfib/visibility.py"
+        ],
+        "functions": [
+          "match",
+          "version"
+        ]
+      }
+    },
+    {
+      "id": "7-empty-cover",
+      "task_type": "问题排查与诊断",
+      "capability_family": "probe",
+      "subject": "无覆盖地址",
+      "state": "只有另一地址族默认路由",
+      "invariant": "默认路由不能跨地址族",
+      "observable": "以对比卷和原入口查清可见影响，确认IPv6 返回空命中",
+      "primary_mechanism": "policy_rules",
+      "workflow_ids": [
+        "probe"
+      ],
+      "source_anchors": [
+        "cedarfib/prefix.py",
+        "cedarfib/forward.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/prefix.py",
+          "cedarfib/forward.py"
+        ],
+        "functions": [
+          "ancestors",
+          "probe"
+        ]
+      }
+    },
+    {
+      "id": "7-fixed-read",
+      "task_type": "问题排查与诊断",
+      "capability_family": "pin",
+      "subject": "读票",
+      "state": "当前卷已前进",
+      "invariant": "票仍解释原代次",
+      "observable": "以对比卷和原入口查清可见影响，确认同地址两票得到不同出口",
+      "primary_mechanism": "snapshot_consistency",
+      "workflow_ids": [
+        "pin"
+      ],
+      "source_anchors": [
+        "cedarfib/tickets.py",
+        "cedarfib/volume.py",
+        "cedarfib/visibility.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/tickets.py",
+          "cedarfib/volume.py",
+          "cedarfib/visibility.py"
+        ],
+        "functions": [
+          "pin",
+          "view",
+          "ReadView"
+        ]
+      }
+    },
+    {
+      "id": "7-ticket-end",
+      "task_type": "问题排查与诊断",
+      "capability_family": "unpin",
+      "subject": "释放的票",
+      "state": "票已释放",
+      "invariant": "旧票不能开新查询，现行照常读",
+      "observable": "以对比卷和原入口查清可见影响，确认同地址旧票 404 现行 200",
+      "primary_mechanism": "resource_lifecycle",
+      "workflow_ids": [
+        "unpin"
+      ],
+      "source_anchors": [
+        "cedarfib/tickets.py",
+        "cedarfib/routes.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/tickets.py",
+          "cedarfib/routes.py"
+        ],
+        "functions": [
+          "release",
+          "probe"
+        ]
+      }
+    },
+    {
+      "id": "7-same-outlet",
+      "task_type": "问题排查与诊断",
+      "capability_family": "compare",
+      "subject": "对照样点",
+      "state": "继承不同前缀同出口",
+      "invariant": "前缀变化可和出口变化区分",
+      "observable": "以对比卷和原入口查清可见影响，确认coverage 对比 outlet",
+      "primary_mechanism": "lineage",
+      "workflow_ids": [
+        "compare"
+      ],
+      "source_anchors": [
+        "cedarfib/comparison.py",
+        "cedarfib/forward.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/comparison.py",
+          "cedarfib/forward.py"
+        ],
+        "functions": [
+          "compare",
+          "match"
+        ]
+      }
+    },
+    {
+      "id": "7-fixed-artifact",
+      "task_type": "问题排查与诊断",
+      "capability_family": "handoff",
+      "subject": "原票交付件",
+      "state": "线上撤告和压实完成",
+      "invariant": "固定表摘要保持稳定",
+      "observable": "以对比卷和原入口查清可见影响，确认旧表六行现行五行",
+      "primary_mechanism": "export_freeze",
+      "workflow_ids": [
+        "handoff"
+      ],
+      "source_anchors": [
+        "cedarfib/exchange.py",
+        "cedarfib/visibility.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/exchange.py",
+          "cedarfib/visibility.py"
+        ],
+        "functions": [
+          "freeze",
+          "table"
+        ]
+      }
+    },
+    {
+      "id": "7-checked-artifact",
+      "task_type": "问题排查与诊断",
+      "capability_family": "verify",
+      "subject": "交付表字节",
+      "state": "内容被改且摘要未变",
+      "invariant": "损坏拒绝且卷不改变",
+      "observable": "以对比卷和原入口查清可见影响，确认核验 422 后正常探查",
+      "primary_mechanism": "error_propagation",
+      "workflow_ids": [
+        "verify"
+      ],
+      "source_anchors": [
+        "cedarfib/exchange.py",
+        "cedarfib/encoding.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/exchange.py",
+          "cedarfib/encoding.py"
+        ],
+        "functions": [
+          "verify",
+          "fingerprint"
+        ]
+      }
+    },
+    {
+      "id": "7-flush-cut",
+      "task_type": "问题排查与诊断",
+      "capability_family": "checkpoint",
+      "subject": "刷段捕获水位",
+      "state": "后续写已到达",
+      "invariant": "新写不能随刷出旧水位被移除",
+      "observable": "以对比卷和原入口查清可见影响，确认已刷代次落后于可读现行",
+      "primary_mechanism": "concurrency",
+      "workflow_ids": [
+        "checkpoint"
+      ],
+      "source_anchors": [
+        "cedarfib/volume.py",
+        "cedarfib/maintenance.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/volume.py",
+          "cedarfib/maintenance.py"
+        ],
+        "functions": [
+          "_install",
+          "checkpoint"
+        ]
+      }
+    },
+    {
+      "id": "7-clean-compaction",
+      "task_type": "问题排查与诊断",
+      "capability_family": "compact",
+      "subject": "层的墓碑",
+      "state": "多个段有同一前缀",
+      "invariant": "压实后不会复活较早记录",
+      "observable": "以对比卷和原入口查清可见影响，确认压实后出口一致且移除两旧段",
+      "primary_mechanism": "delete_removal",
+      "workflow_ids": [
+        "compact"
+      ],
+      "source_anchors": [
+        "cedarfib/maintenance.py",
+        "cedarfib/visibility.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/maintenance.py",
+          "cedarfib/visibility.py"
+        ],
+        "functions": [
+          "compact",
+          "version"
+        ]
+      }
+    },
+    {
+      "id": "7-cut-tail",
+      "task_type": "问题排查与诊断",
+      "capability_family": "recovery",
+      "subject": "日志未完整尾部",
+      "state": "最后半帧",
+      "invariant": "完整回执与转发结果保留",
+      "observable": "以对比卷和原入口查清可见影响，确认清理字节、二启一致",
+      "primary_mechanism": "recovery_rollback",
+      "workflow_ids": [
+        "recovery"
+      ],
+      "source_anchors": [
+        "cedarfib/frames.py",
+        "cedarfib/replay.py",
+        "cedarfib/journal.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/frames.py",
+          "cedarfib/replay.py",
+          "cedarfib/journal.py"
+        ],
+        "functions": [
+          "walk",
+          "recover",
+          "trim_tail"
+        ]
+      }
+    },
+    {
+      "id": "7-wrong-tail",
+      "task_type": "问题排查与诊断",
+      "capability_family": "recovery",
+      "subject": "完整但坏的日志帧",
+      "state": "完整记录校验错误",
+      "invariant": "禁止把损坏完整帧当作半帧",
+      "observable": "以对比卷和原入口查清可见影响，确认带启动故障且文件不被清理",
+      "primary_mechanism": "error_propagation",
+      "workflow_ids": [
+        "recovery"
+      ],
+      "source_anchors": [
+        "cedarfib/frames.py",
+        "cedarfib/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/frames.py",
+          "cedarfib/replay.py"
+        ],
+        "functions": [
+          "walk",
+          "recover"
+        ]
+      }
+    },
+    {
+      "id": "7-volume-owner",
+      "task_type": "问题排查与诊断",
+      "capability_family": "volume",
+      "subject": "卷写权",
+      "state": "已有运行实例持有",
+      "invariant": "不得启动第二个卷写者",
+      "observable": "以对比卷和原入口查清可见影响，确认第二进程退出而原实例继续查询",
+      "primary_mechanism": "concurrency",
+      "workflow_ids": [
+        "volume"
+      ],
+      "source_anchors": [
+        "cedarfib/owner.py",
+        "cedarfib/volume.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/owner.py",
+          "cedarfib/volume.py"
+        ],
+        "functions": [
+          "VolumeOwner",
+          "inspect"
+        ]
+      }
+    },
+    {
+      "id": "8-publish-fence",
+      "task_type": "部署运维",
+      "capability_family": "publish",
+      "subject": "基准发布",
+      "state": "同代竞争",
+      "invariant": "旧基准不能产生新代次",
+      "observable": "在接班顺序和服务探测中核对过期 409 与代次不变",
+      "primary_mechanism": "batch_transaction",
+      "workflow_ids": [
+        "publish"
+      ],
+      "source_anchors": [
+        "cedarfib/volume.py",
+        "cedarfib/release.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/volume.py",
+          "cedarfib/release.py"
+        ],
+        "functions": [
+          "commit",
+          "parse_release"
+        ]
+      }
+    },
+    {
+      "id": "8-dual-stack",
+      "task_type": "部署运维",
+      "capability_family": "publish",
+      "subject": "双栈批",
+      "state": "IPv4 与 IPv6 混合",
+      "invariant": "两族规则同批生效但绝不串查",
+      "observable": "在接班顺序和服务探测中核对同一回执与两族各自出口",
+      "primary_mechanism": "policy_rules",
+      "workflow_ids": [
+        "publish"
+      ],
+      "source_anchors": [
+        "cedarfib/release.py",
+        "cedarfib/prefix.py",
+        "cedarfib/forward.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/release.py",
+          "cedarfib/prefix.py",
+          "cedarfib/forward.py"
+        ],
+        "functions": [
+          "parse_release",
+          "parse_prefix",
+          "match"
+        ]
+      }
+    },
+    {
+      "id": "8-receipt-retry",
+      "task_type": "部署运维",
+      "capability_family": "receipt",
+      "subject": "持久回执",
+      "state": "基准已经推进",
+      "invariant": "同内容重试仍返回原代",
+      "observable": "在接班顺序和服务探测中核对重试标记且没有多一代",
+      "primary_mechanism": "idempotency",
+      "workflow_ids": [
+        "receipt"
+      ],
+      "source_anchors": [
+        "cedarfib/receipts.py",
+        "cedarfib/volume.py",
+        "cedarfib/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/receipts.py",
+          "cedarfib/volume.py",
+          "cedarfib/replay.py"
+        ],
+        "functions": [
+          "prior",
+          "commit",
+          "recover"
+        ]
+      }
+    },
+    {
+      "id": "8-receipt-collision",
+      "task_type": "部署运维",
+      "capability_family": "receipt",
+      "subject": "请求标识",
+      "state": "内容不一致",
+      "invariant": "异内容不能继承原请求身份",
+      "observable": "在接班顺序和服务探测中核对409 可回查原收据",
+      "primary_mechanism": "error_propagation",
+      "workflow_ids": [
+        "receipt"
+      ],
+      "source_anchors": [
+        "cedarfib/receipts.py",
+        "cedarfib/volume.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/receipts.py",
+          "cedarfib/volume.py"
+        ],
+        "functions": [
+          "prior",
+          "receipt"
+        ]
+      }
+    },
+    {
+      "id": "8-ancestor",
+      "task_type": "部署运维",
+      "capability_family": "probe",
+      "subject": "地址命中",
+      "state": "更具体前缀撤告",
+      "invariant": "只回退同族仍有效的祖先",
+      "observable": "在接班顺序和服务探测中核对旧 flint 现行 amber",
+      "primary_mechanism": "ranking_reorder",
+      "workflow_ids": [
+        "probe"
+      ],
+      "source_anchors": [
+        "cedarfib/forward.py",
+        "cedarfib/visibility.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/forward.py",
+          "cedarfib/visibility.py"
+        ],
+        "functions": [
+          "match",
+          "version"
+        ]
+      }
+    },
+    {
+      "id": "8-empty-cover",
+      "task_type": "部署运维",
+      "capability_family": "probe",
+      "subject": "无覆盖地址",
+      "state": "只有另一地址族默认路由",
+      "invariant": "默认路由不能跨地址族",
+      "observable": "在接班顺序和服务探测中核对IPv6 返回空命中",
+      "primary_mechanism": "policy_rules",
+      "workflow_ids": [
+        "probe"
+      ],
+      "source_anchors": [
+        "cedarfib/prefix.py",
+        "cedarfib/forward.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/prefix.py",
+          "cedarfib/forward.py"
+        ],
+        "functions": [
+          "ancestors",
+          "probe"
+        ]
+      }
+    },
+    {
+      "id": "8-fixed-read",
+      "task_type": "部署运维",
+      "capability_family": "pin",
+      "subject": "读票",
+      "state": "当前卷已前进",
+      "invariant": "票仍解释原代次",
+      "observable": "在接班顺序和服务探测中核对同地址两票得到不同出口",
+      "primary_mechanism": "snapshot_consistency",
+      "workflow_ids": [
+        "pin"
+      ],
+      "source_anchors": [
+        "cedarfib/tickets.py",
+        "cedarfib/volume.py",
+        "cedarfib/visibility.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/tickets.py",
+          "cedarfib/volume.py",
+          "cedarfib/visibility.py"
+        ],
+        "functions": [
+          "pin",
+          "view",
+          "ReadView"
+        ]
+      }
+    },
+    {
+      "id": "8-ticket-end",
+      "task_type": "部署运维",
+      "capability_family": "unpin",
+      "subject": "释放的票",
+      "state": "票已释放",
+      "invariant": "旧票不能开新查询，现行照常读",
+      "observable": "在接班顺序和服务探测中核对同地址旧票 404 现行 200",
+      "primary_mechanism": "resource_lifecycle",
+      "workflow_ids": [
+        "unpin"
+      ],
+      "source_anchors": [
+        "cedarfib/tickets.py",
+        "cedarfib/routes.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/tickets.py",
+          "cedarfib/routes.py"
+        ],
+        "functions": [
+          "release",
+          "probe"
+        ]
+      }
+    },
+    {
+      "id": "8-same-outlet",
+      "task_type": "部署运维",
+      "capability_family": "compare",
+      "subject": "对照样点",
+      "state": "继承不同前缀同出口",
+      "invariant": "前缀变化可和出口变化区分",
+      "observable": "在接班顺序和服务探测中核对coverage 对比 outlet",
+      "primary_mechanism": "lineage",
+      "workflow_ids": [
+        "compare"
+      ],
+      "source_anchors": [
+        "cedarfib/comparison.py",
+        "cedarfib/forward.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/comparison.py",
+          "cedarfib/forward.py"
+        ],
+        "functions": [
+          "compare",
+          "match"
+        ]
+      }
+    },
+    {
+      "id": "8-fixed-artifact",
+      "task_type": "部署运维",
+      "capability_family": "handoff",
+      "subject": "原票交付件",
+      "state": "线上撤告和压实完成",
+      "invariant": "固定表摘要保持稳定",
+      "observable": "在接班顺序和服务探测中核对旧表六行现行五行",
+      "primary_mechanism": "export_freeze",
+      "workflow_ids": [
+        "handoff"
+      ],
+      "source_anchors": [
+        "cedarfib/exchange.py",
+        "cedarfib/visibility.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/exchange.py",
+          "cedarfib/visibility.py"
+        ],
+        "functions": [
+          "freeze",
+          "table"
+        ]
+      }
+    },
+    {
+      "id": "8-checked-artifact",
+      "task_type": "部署运维",
+      "capability_family": "verify",
+      "subject": "交付表字节",
+      "state": "内容被改且摘要未变",
+      "invariant": "损坏拒绝且卷不改变",
+      "observable": "在接班顺序和服务探测中核对核验 422 后正常探查",
+      "primary_mechanism": "error_propagation",
+      "workflow_ids": [
+        "verify"
+      ],
+      "source_anchors": [
+        "cedarfib/exchange.py",
+        "cedarfib/encoding.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/exchange.py",
+          "cedarfib/encoding.py"
+        ],
+        "functions": [
+          "verify",
+          "fingerprint"
+        ]
+      }
+    },
+    {
+      "id": "8-flush-cut",
+      "task_type": "部署运维",
+      "capability_family": "checkpoint",
+      "subject": "刷段捕获水位",
+      "state": "后续写已到达",
+      "invariant": "新写不能随刷出旧水位被移除",
+      "observable": "在接班顺序和服务探测中核对已刷代次落后于可读现行",
+      "primary_mechanism": "concurrency",
+      "workflow_ids": [
+        "checkpoint"
+      ],
+      "source_anchors": [
+        "cedarfib/volume.py",
+        "cedarfib/maintenance.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/volume.py",
+          "cedarfib/maintenance.py"
+        ],
+        "functions": [
+          "_install",
+          "checkpoint"
+        ]
+      }
+    },
+    {
+      "id": "8-clean-compaction",
+      "task_type": "部署运维",
+      "capability_family": "compact",
+      "subject": "层的墓碑",
+      "state": "多个段有同一前缀",
+      "invariant": "压实后不会复活较早记录",
+      "observable": "在接班顺序和服务探测中核对压实后出口一致且移除两旧段",
+      "primary_mechanism": "delete_removal",
+      "workflow_ids": [
+        "compact"
+      ],
+      "source_anchors": [
+        "cedarfib/maintenance.py",
+        "cedarfib/visibility.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/maintenance.py",
+          "cedarfib/visibility.py"
+        ],
+        "functions": [
+          "compact",
+          "version"
+        ]
+      }
+    },
+    {
+      "id": "8-cut-tail",
+      "task_type": "部署运维",
+      "capability_family": "recovery",
+      "subject": "日志未完整尾部",
+      "state": "最后半帧",
+      "invariant": "完整回执与转发结果保留",
+      "observable": "在接班顺序和服务探测中核对清理字节、二启一致",
+      "primary_mechanism": "recovery_rollback",
+      "workflow_ids": [
+        "recovery"
+      ],
+      "source_anchors": [
+        "cedarfib/frames.py",
+        "cedarfib/replay.py",
+        "cedarfib/journal.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/frames.py",
+          "cedarfib/replay.py",
+          "cedarfib/journal.py"
+        ],
+        "functions": [
+          "walk",
+          "recover",
+          "trim_tail"
+        ]
+      }
+    },
+    {
+      "id": "8-wrong-tail",
+      "task_type": "部署运维",
+      "capability_family": "recovery",
+      "subject": "完整但坏的日志帧",
+      "state": "完整记录校验错误",
+      "invariant": "禁止把损坏完整帧当作半帧",
+      "observable": "在接班顺序和服务探测中核对带启动故障且文件不被清理",
+      "primary_mechanism": "error_propagation",
+      "workflow_ids": [
+        "recovery"
+      ],
+      "source_anchors": [
+        "cedarfib/frames.py",
+        "cedarfib/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/frames.py",
+          "cedarfib/replay.py"
+        ],
+        "functions": [
+          "walk",
+          "recover"
+        ]
+      }
+    },
+    {
+      "id": "8-volume-owner",
+      "task_type": "部署运维",
+      "capability_family": "volume",
+      "subject": "卷写权",
+      "state": "已有运行实例持有",
+      "invariant": "不得启动第二个卷写者",
+      "observable": "在接班顺序和服务探测中核对第二进程退出而原实例继续查询",
+      "primary_mechanism": "concurrency",
+      "workflow_ids": [
+        "volume"
+      ],
+      "source_anchors": [
+        "cedarfib/owner.py",
+        "cedarfib/volume.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cedarfib/owner.py",
+          "cedarfib/volume.py"
+        ],
+        "functions": [
+          "VolumeOwner",
+          "inspect"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>杉径 · 转发表</title>
+  <link rel="stylesheet" href="/cedar-ui/desk.css">
+  <link rel="stylesheet" href="/cedar-ui/forms.css">
+  <script type="module" src="/cedar-ui/main.js"></script>
+</head>
+<body>
+  <header class="mast">
+    <div><span class="brand">杉径</span><span class="product">转发表</span></div>
+    <nav aria-label="工作区"><a href="#probe-zone">探查</a><a href="#publish-zone">发布</a><a href="#layer-zone">存储卷</a></nav>
+  </header>
+  <main>
+    <section class="headline">
+      <div><h1>查询转发出口</h1><p>输入一个 IPv4 或 IPv6 地址，核对它在指定代次命中的前缀。</p></div>
+      <dl class="meters"><div><dt>现行代次</dt><dd id="revision">—</dd></div><div><dt>已刷代次</dt><dd id="through">—</dd></div><div><dt>卷状态</dt><dd id="writable">连接中</dd></div></dl>
+    </section>
+    <div class="workbench">
+      <section class="surface" id="probe-zone" aria-labelledby="probe-title">
+        <h2 id="probe-title">地址探查</h2>
+        <form id="probe-form">
+          <label for="address">目的地址</label><input id="address" value="198.51.100.129" required autocomplete="off">
+          <label for="probe-view">读取视图</label><select id="probe-view" class="views"></select>
+          <div class="controls"><button type="submit">查找出口</button><button type="button" id="pin" class="quiet">固定现行代次</button></div>
+        </form>
+        <div id="match" class="match" aria-live="polite">等待探查</div>
+        <div id="tickets" class="tickets" aria-label="固定读票"></div>
+      </section>
+      <section class="surface publisher" id="publish-zone" aria-labelledby="publish-title">
+        <h2 id="publish-title">发布前缀</h2>
+        <form id="publish-form">
+          <label for="changes">变更清单</label>
+          <textarea id="changes" rows="7" spellcheck="false" required placeholder="198.51.100.0/24 amber"></textarea>
+          <p class="hint">每行填写前缀和出口，撤告时填「撤告」。</p>
+          <label for="request">请求标识</label><input id="request" required pattern="[A-Za-z0-9_-]{1,64}">
+          <label for="base">基准代次</label><input id="base" type="number" min="0" required>
+          <div class="controls"><button type="submit">确认发布</button><button type="button" class="quiet" id="seed">载入样例</button><button type="button" class="quiet" id="receipt">查回执</button></div>
+        </form>
+        <p id="published" role="status" class="result"></p>
+      </section>
+      <section class="surface comparisons" aria-labelledby="compare-title">
+        <h2 id="compare-title">对照两代出口</h2>
+        <form id="compare-form">
+          <div class="pair"><div><label for="left">原视图</label><select id="left" class="views"></select></div><div><label for="right">目标视图</label><select id="right" class="views"></select></div></div>
+          <label for="addresses">每行一个目的地址</label><textarea id="addresses" rows="3" required>198.51.100.129&#10;2001:db8:0:1::1</textarea>
+          <button type="submit">对照探查</button>
+        </form>
+        <div class="scroll"><table><thead><tr><th>地址</th><th>原命中</th><th>目标命中</th><th>变化</th></tr></thead><tbody id="probes"></tbody></table></div>
+      </section>
+      <section class="surface" aria-labelledby="handoff-title">
+        <h2 id="handoff-title">交付转发表</h2>
+        <label for="export-view">交付代次</label><select id="export-view" class="views"></select>
+        <div class="controls"><button id="export" type="button">下载转发表</button></div>
+        <label for="table-file">核验一份交付表</label><input id="table-file" type="file" accept="application/json,.json">
+        <p id="handoff" role="status" class="result"></p>
+      </section>
+    </div>
+    <section id="layer-zone" class="surface volume" aria-labelledby="volume-title">
+      <div class="section-line"><h2 id="volume-title">存储卷</h2><div class="controls"><button id="refresh" class="quiet">刷新</button><button id="checkpoint" class="quiet">刷出有序段</button><button id="compact" class="quiet">后台压实</button></div></div>
+      <p id="restart" class="result"></p><p id="job" role="status" class="result"></p>
+      <div class="scroll"><table><thead><tr><th>有序段</th><th>截止代次</th><th>前缀记录</th><th>字节</th></tr></thead><tbody id="layers"></tbody></table></div>
+    </section>
+  </main>
+</body>
+</html>

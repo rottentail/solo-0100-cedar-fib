@@ -1,0 +1,358 @@
+{
+  "name": "杉径 · Cedar FIB",
+  "slug": "cedar-fib",
+  "project_shape": "fullstack",
+  "project_domain": "系统与存储",
+  "project_subdirection": "WAL/LSM 并发与崩溃恢复",
+  "primary_interface": "本机双栈转发表 HTTP 服务及中文 HTML 工作面",
+  "description": "原子发布、固定代次和后台刷段压实的持久转发表服务。",
+  "modules": [
+    {
+      "id": "prefix",
+      "name": "地址身份",
+      "owns": "规范前缀、双栈边界、最长覆盖候选",
+      "paths": [
+        "cedarfib/prefix.py",
+        "cedarfib/rules.py"
+      ]
+    },
+    {
+      "id": "release",
+      "name": "发布契约",
+      "owns": "批整体验证、规范请求身份与回执",
+      "paths": [
+        "cedarfib/release.py",
+        "cedarfib/receipts.py"
+      ]
+    },
+    {
+      "id": "journal",
+      "name": "日志格式",
+      "owns": "完整帧、代次、校验和与写入同步",
+      "paths": [
+        "cedarfib/frames.py",
+        "cedarfib/journal.py"
+      ]
+    },
+    {
+      "id": "media",
+      "name": "卷文件",
+      "owns": "持久写入、独占、段和清单的格式",
+      "paths": [
+        "cedarfib/disk.py",
+        "cedarfib/owner.py",
+        "cedarfib/manifest.py",
+        "cedarfib/segments.py"
+      ]
+    },
+    {
+      "id": "restart",
+      "name": "恢复",
+      "owns": "启动期间校验证据、恢复后可读的前缀和回执",
+      "paths": [
+        "cedarfib/replay.py"
+      ]
+    },
+    {
+      "id": "state",
+      "name": "事务和视图",
+      "owns": "现行提交代次、活动覆盖、读票和文件安装",
+      "paths": [
+        "cedarfib/volume.py",
+        "cedarfib/tickets.py",
+        "cedarfib/visibility.py"
+      ]
+    },
+    {
+      "id": "read",
+      "name": "探查与对照",
+      "owns": "转发命中、两代对照的变化语义",
+      "paths": [
+        "cedarfib/forward.py",
+        "cedarfib/comparison.py"
+      ]
+    },
+    {
+      "id": "exchange",
+      "name": "交付",
+      "owns": "可见规则、正式表表示和核验语义",
+      "paths": [
+        "cedarfib/exchange.py",
+        "cedarfib/encoding.py"
+      ]
+    },
+    {
+      "id": "maintenance",
+      "name": "后台维护",
+      "owns": "串行作业、刷段、压实与可回收段",
+      "paths": [
+        "cedarfib/jobs.py",
+        "cedarfib/maintenance.py"
+      ]
+    },
+    {
+      "id": "http",
+      "name": "本机接口",
+      "owns": "请求预算、路由、文件呈现和服务生命周期",
+      "paths": [
+        "cedarfib/httpd.py",
+        "cedarfib/routes.py",
+        "cedarfib/requests.py",
+        "cedarfib/webfiles.py",
+        "cedarfib/__main__.py",
+        "cedarfib/limits.py",
+        "cedarfib/errors.py"
+      ]
+    },
+    {
+      "id": "web",
+      "name": "操作工作面",
+      "owns": "选择读票、提交前缀、核对交付和后台作业",
+      "paths": [
+        "web/index.html",
+        "web/main.js",
+        "web/views.js",
+        "web/publisher.js",
+        "web/handoff.js",
+        "web/volume.js"
+      ]
+    }
+  ],
+  "workflows": [
+    {
+      "id": "publish",
+      "name": "原子发布",
+      "entry": "POST publish",
+      "success": "只有一个耐久回执",
+      "failure": "过期基准整批拒绝",
+      "steps": [
+        "规范化同批前缀",
+        "刷日志后建立读者可见代次"
+      ],
+      "module_ids": [
+        "http",
+        "prefix",
+        "release",
+        "journal",
+        "state"
+      ],
+      "verification": "python3 examples/walkthrough.py publish"
+    },
+    {
+      "id": "receipt",
+      "name": "重复发布与查询回执",
+      "entry": "POST publish / GET receipt",
+      "success": "返回原代次与规范内容摘要",
+      "failure": "复用标识但变更了内容时拒绝",
+      "steps": [
+        "用规范内容判定重投",
+        "由卷快速取回原回执"
+      ],
+      "module_ids": [
+        "http",
+        "release",
+        "state",
+        "journal"
+      ],
+      "verification": "python3 examples/walkthrough.py receipt"
+    },
+    {
+      "id": "probe",
+      "name": "查询最长前缀",
+      "entry": "GET probe",
+      "success": "撤告后回退到仍可见的祖先",
+      "failure": "同地址族没有覆盖时返回空命中",
+      "steps": [
+        "解释所有层上的同一前缀",
+        "选择读视图中的最长有效命中"
+      ],
+      "module_ids": [
+        "http",
+        "prefix",
+        "state",
+        "read"
+      ],
+      "verification": "python3 examples/walkthrough.py probe"
+    },
+    {
+      "id": "pin",
+      "name": "固定读票",
+      "entry": "POST pin / GET probe",
+      "success": "读票在后续发布仍指向旧出口",
+      "failure": "票数满时维持已持有的视图",
+      "steps": [
+        "原子捕获层和代次",
+        "用同一票读取旧地址命中"
+      ],
+      "module_ids": [
+        "http",
+        "state",
+        "read",
+        "prefix"
+      ],
+      "verification": "python3 examples/walkthrough.py pin"
+    },
+    {
+      "id": "unpin",
+      "name": "释放读票",
+      "entry": "POST unpin / GET probe",
+      "success": "释放后现行查询仍提供结果",
+      "failure": "释放票开启新查询得到未找到",
+      "steps": [
+        "从卷撤销票",
+        "分别观察仍可用的现行出口和不可用的票"
+      ],
+      "module_ids": [
+        "http",
+        "state",
+        "read",
+        "prefix"
+      ],
+      "verification": "python3 examples/walkthrough.py unpin"
+    },
+    {
+      "id": "compare",
+      "name": "比较两代探查",
+      "entry": "POST compare",
+      "success": "区分出口与命中前缀变化",
+      "failure": "重复地址被拒绝",
+      "steps": [
+        "在同一接收边界捕获左右视图",
+        "用两个结果判断每个地址变化"
+      ],
+      "module_ids": [
+        "http",
+        "state",
+        "prefix",
+        "read"
+      ],
+      "verification": "python3 examples/walkthrough.py compare"
+    },
+    {
+      "id": "handoff",
+      "name": "冻结转发表",
+      "entry": "GET table",
+      "success": "相同读票取得相同摘要及可见条目",
+      "failure": "已失效读票无法导出",
+      "steps": [
+        "从固定层解释可见行",
+        "赋予独立交付摘要"
+      ],
+      "module_ids": [
+        "http",
+        "state",
+        "release",
+        "exchange"
+      ],
+      "verification": "python3 examples/walkthrough.py handoff"
+    },
+    {
+      "id": "verify",
+      "name": "核验交付表",
+      "entry": "POST verify-table",
+      "success": "可校验摘要及全部规范行",
+      "failure": "篡改包被拒且现行不变",
+      "steps": [
+        "解析提交的表格式和摘要",
+        "核对前缀顺序及行的来源代次"
+      ],
+      "module_ids": [
+        "http",
+        "prefix",
+        "exchange"
+      ],
+      "verification": "python3 examples/walkthrough.py verify"
+    },
+    {
+      "id": "checkpoint",
+      "name": "后台刷段",
+      "entry": "POST maintain / GET job",
+      "success": "安装不可变段及对应代次",
+      "failure": "空活动层维护没有副作用",
+      "steps": [
+        "捕获活动层并在外锁生成有序段",
+        "安装清单并保留捕获后写入"
+      ],
+      "module_ids": [
+        "http",
+        "state",
+        "maintenance",
+        "media"
+      ],
+      "verification": "python3 examples/walkthrough.py checkpoint"
+    },
+    {
+      "id": "compact",
+      "name": "后台压实",
+      "entry": "POST maintain / GET job",
+      "success": "合并并移除旧段，前后票可探查",
+      "failure": "不足两段时维护无变化",
+      "steps": [
+        "合并全部已刷段并解释撤告",
+        "发布新清单后清理不再引用的段"
+      ],
+      "module_ids": [
+        "http",
+        "state",
+        "maintenance",
+        "media",
+        "read"
+      ],
+      "verification": "python3 examples/walkthrough.py compact"
+    },
+    {
+      "id": "recovery",
+      "name": "启动重放和尾部清理",
+      "entry": "python3 -m cedarfib",
+      "success": "保留确认回执并清理不完整帧尾",
+      "failure": "完整损坏或清单边界错误拒绝接单",
+      "steps": [
+        "校验清单、段和日志帧",
+        "重建回执及未刷层后才接受连接"
+      ],
+      "module_ids": [
+        "http",
+        "state",
+        "restart",
+        "media",
+        "journal",
+        "release"
+      ],
+      "verification": "python3 examples/walkthrough.py recovery"
+    },
+    {
+      "id": "volume",
+      "name": "独占并读取卷状态",
+      "entry": "python3 -m cedarfib / GET state",
+      "success": "持有卷的进程能返回现行代次",
+      "failure": "第二进程无法共享写权",
+      "steps": [
+        "独占卷文件后恢复",
+        "查看当前持有者的代次和写状态"
+      ],
+      "module_ids": [
+        "http",
+        "media",
+        "restart",
+        "state"
+      ],
+      "verification": "python3 examples/walkthrough.py volume"
+    }
+  ],
+  "complexity": {
+    "mechanisms": [
+      "batch_transaction",
+      "policy_rules",
+      "idempotency",
+      "error_propagation",
+      "ranking_reorder",
+      "snapshot_consistency",
+      "resource_lifecycle",
+      "lineage",
+      "export_freeze",
+      "concurrency",
+      "delete_removal",
+      "recovery_rollback"
+    ]
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "language": "Python + HTML/CSS/JavaScript",
+  "project_shape": "fullstack",
+  "source_extensions": [
+    ".py",
+    ".html",
+    ".css",
+    ".js"
+  ],
+  "build_command": "python3 -m compileall -q cedarfib",
+  "testing": "deferred",
+  "workflow_checks": [
+    {
+      "workflow_id": "publish",
+      "command": "python3 examples/walkthrough.py publish"
+    },
+    {
+      "workflow_id": "receipt",
+      "command": "python3 examples/walkthrough.py receipt"
+    },
+    {
+      "workflow_id": "probe",
+      "command": "python3 examples/walkthrough.py probe"
+    },
+    {
+      "workflow_id": "pin",
+      "command": "python3 examples/walkthrough.py pin"
+    },
+    {
+      "workflow_id": "unpin",
+      "command": "python3 examples/walkthrough.py unpin"
+    },
+    {
+      "workflow_id": "compare",
+      "command": "python3 examples/walkthrough.py compare"
+    },
+    {
+      "workflow_id": "handoff",
+      "command": "python3 examples/walkthrough.py handoff"
+    },
+    {
+      "workflow_id": "verify",
+      "command": "python3 examples/walkthrough.py verify"
+    },
+    {
+      "workflow_id": "checkpoint",
+      "command": "python3 examples/walkthrough.py checkpoint"
+    },
+    {
+      "workflow_id": "compact",
+      "command": "python3 examples/walkthrough.py compact"
+    },
+    {
+      "workflow_id": "recovery",
+      "command": "python3 examples/walkthrough.py recovery"
+    },
+    {
+      "workflow_id": "volume",
+      "command": "python3 examples/walkthrough.py volume"
+    }
+  ]
+}
